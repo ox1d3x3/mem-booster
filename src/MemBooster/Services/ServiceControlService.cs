@@ -7,8 +7,8 @@ using System.Text.Json;
 namespace MemBooster.Services;
 
 /// <summary>
-/// Stops and restores a curated allowlist of non-essential Windows services for a
-/// gaming session.
+/// Stops and restores a curated allowlist of Windows services that interfere with
+/// gaming (Gaming Mode, and the Stop Services button).
 ///
 /// Safety model ("nothing breaks"):
 ///   * Allowlist only — a service that is not in <see cref="Catalog"/> can never be
@@ -29,38 +29,135 @@ public sealed class ServiceControlService
     private static readonly TimeSpan AppServiceStopWait = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(15);
 
+    // Gaming Mode catalog. Only services that cost a game something while it runs:
+    // background disk, CPU or network activity, or things that wake up at random.
+    // Built from Microsoft's own list of services that can be turned off
+    // (learn.microsoft.com/windows/iot/iot-enterprise/optimize/services) plus the
+    // background updaters and telemetry that gaming guides consistently flag.
+    // Names ending in "_" or "*" are prefixes: per-user services carry a random suffix
+    // (cbdhsvc_1a2b3c), Google's updater carries its version (GoogleUpdaterService147.0...).
     private static readonly IReadOnlyList<ServiceCandidate> Catalog = new List<ServiceCandidate>
     {
-        // Recommended: background telemetry, updaters and features a gaming session never needs.
-        new("DiagTrack", "Connected User Experiences and Telemetry", "Windows telemetry upload.", ServiceTier.Recommended),
-        new("dmwappushservice", "Device Management WAP Push", "Routes device-management and telemetry messages.", ServiceTier.Recommended),
+        // ── Biggest gaming impact: ticked by default ─────────────────────────────
+        new("SysMain", "SysMain (Superfetch)", "Preloads apps into RAM in the background, competing with your game for memory and disk.", ServiceTier.Recommended),
+        new("WSearch", "Windows Search indexing", "Indexes files in bursts of disk activity that cause frame-time spikes. Start-menu search still finds apps.", ServiceTier.Recommended),
+        new("DiagTrack", "Connected User Experiences and Telemetry", "Telemetry: wakes at random, writes to disk and uploads to Microsoft.", ServiceTier.Recommended),
+        new("dmwappushservice", "Device Management WAP Push", "Routes telemetry and device-management messages.", ServiceTier.Recommended),
+        new("DoSvc", "Delivery Optimization", "Uploads and downloads update data peer-to-peer in the background. Windows may refuse this one.", ServiceTier.Recommended),
+        new("wuauserv", "Windows Update", "Update scans and downloads mid-match. Comes back with Restore or a restart.", ServiceTier.Recommended),
+        new("BITS", "Background Intelligent Transfer", "Background downloads for Windows Update and apps.", ServiceTier.Recommended),
+        new("WerSvc", "Windows Error Reporting", "Collects crash dumps: heavy disk use when it triggers.", ServiceTier.Recommended),
+        new("wercplsupport", "Problem Reports Control Panel Support", "Manages queued crash reports.", ServiceTier.Recommended),
+        new("PcaSvc", "Program Compatibility Assistant", "Watches every app launch for compatibility problems.", ServiceTier.Recommended),
         new("MapsBroker", "Downloaded Maps Manager", "Background offline-map updates.", ServiceTier.Recommended),
-        new("Fax", "Fax", "Fax sending and receiving.", ServiceTier.Recommended),
-        new("RetailDemo", "Retail Demo", "Store demo mode.", ServiceTier.Recommended),
+        new("TrkWks", "Distributed Link Tracking Client", "Tracks moved files for shortcuts in the background.", ServiceTier.Recommended),
+        new("defragsvc", "Optimize Drives", "Scheduled defrag and TRIM runs. Never mid-match, please.", ServiceTier.Recommended),
+        new("RetailDemo", "Retail Demo", "Store demo mode. Never needed at home.", ServiceTier.Recommended),
         new("WMPNetworkSvc", "Windows Media Player Network Sharing", "Shares media libraries over the network.", ServiceTier.Recommended),
-        new("TrkWks", "Distributed Link Tracking Client", "Tracks moved NTFS shortcut targets.", ServiceTier.Recommended),
-        new("PcaSvc", "Program Compatibility Assistant", "Watches app launches for compatibility issues.", ServiceTier.Recommended),
-        new("WerSvc", "Windows Error Reporting", "Collects and uploads crash reports.", ServiceTier.Recommended),
-        new("PhoneSvc", "Phone Service", "Telephony state for Phone Link.", ServiceTier.Recommended),
-        new("lfsvc", "Geolocation", "Location tracking for apps.", ServiceTier.Recommended),
+        new("NvTelemetryContainer", "NVIDIA Telemetry Container", "NVIDIA usage telemetry. Doesn't affect the driver or games.", ServiceTier.Recommended),
         new("edgeupdate", "Microsoft Edge Update", "Edge background updater.", ServiceTier.Recommended),
         new("edgeupdatem", "Microsoft Edge Update (on-demand)", "Edge background updater.", ServiceTier.Recommended),
         new("gupdate", "Google Update", "Chrome background updater.", ServiceTier.Recommended),
         new("gupdatem", "Google Update (on-demand)", "Chrome background updater.", ServiceTier.Recommended),
+        new("GoogleUpdaterService*", "Google Updater", "Chrome background updater (newer versions).", ServiceTier.Recommended),
+        new("GoogleUpdaterInternalService*", "Google Updater (internal)", "Chrome background updater (newer versions).", ServiceTier.Recommended),
         new("brave", "Brave Update", "Brave background updater.", ServiceTier.Recommended),
         new("bravem", "Brave Update (on-demand)", "Brave background updater.", ServiceTier.Recommended),
+        new("MozillaMaintenance", "Mozilla Maintenance", "Firefox background updater.", ServiceTier.Recommended),
         new("AdobeARMservice", "Adobe Acrobat Update", "Adobe background updater.", ServiceTier.Recommended),
 
-        // Optional: useful outside a gaming session; unticked by default.
-        new("SysMain", "SysMain (Superfetch)", "Preloads apps into RAM. Stopping can cut disk activity but may slow app launches.", ServiceTier.Optional),
-        new("Spooler", "Print Spooler", "Printing is unavailable until the service is restored.", ServiceTier.Optional),
-        new("BITS", "Background Intelligent Transfer", "Pauses background downloads. Windows may restart it on demand.", ServiceTier.Optional),
-        new("wuauserv", "Windows Update", "Pauses update activity. Windows may restart it on demand.", ServiceTier.Optional),
-        new("DoSvc", "Delivery Optimization", "Peer-to-peer update sharing. Windows often protects this service, so stopping can be refused.", ServiceTier.Optional),
+        // ── Situational: shown unticked; each costs you a feature until restored ──
+        new("Spooler", "Print Spooler", "You can't print until it's restored.", ServiceTier.Optional),
+        new("PrintNotify", "Printer Extensions and Notifications", "Printer pop-ups and notifications.", ServiceTier.Optional),
+        new("Fax", "Fax", "Fax sending and receiving.", ServiceTier.Optional),
+        new("stisvc", "Windows Image Acquisition", "Scanners and some cameras.", ServiceTier.Optional),
+        new("WiaRpc", "Still Image Acquisition Events", "Opens apps when a scanner or camera is connected.", ServiceTier.Optional),
+        new("SSDPSRV", "SSDP Discovery", "Finds network devices (smart TVs, casting). Can't cast until restored.", ServiceTier.Optional),
+        new("upnphost", "UPnP Device Host", "Lets this PC act as a UPnP device.", ServiceTier.Optional),
+        new("FDResPub", "Function Discovery Resource Publication", "Makes this PC visible on the local network.", ServiceTier.Optional),
+        new("fdPHost", "Function Discovery Provider Host", "Network device discovery.", ServiceTier.Optional),
+        new("lfsvc", "Geolocation", "Location for apps.", ServiceTier.Optional),
+        new("PhoneSvc", "Phone Service", "Calls through Phone Link.", ServiceTier.Optional),
+        new("CDPSvc", "Connected Devices Platform", "Phone Link and cross-device features.", ServiceTier.Optional),
+        new("OneSyncSvc_", "Sync Host", "Mail, calendar and contacts sync.", ServiceTier.Optional),
+        new("PimIndexMaintenanceSvc_", "Contact Data", "Contact indexing for search.", ServiceTier.Optional),
+        new("cbdhsvc_", "Clipboard User Service", "Win+V clipboard history stops until restored.", ServiceTier.Optional),
+        new("BcastDVRUserService_", "Game Bar recording", "Game Bar clips and broadcasts. Leave running if you record with Win+Alt+G.", ServiceTier.Optional),
+        new("TabletInputService", "Touch Keyboard and Handwriting", "Touch keyboard and pen input.", ServiceTier.Optional),
+        new("LanmanServer", "Server (file sharing)", "Other PCs can't open shared folders on this one.", ServiceTier.Optional),
+        new("vmcompute", "Hyper-V Host Compute", "Docker, WSL 2 and Windows Sandbox stop working until restored.", ServiceTier.Optional),
+        new("HvHost", "Hyper-V Host", "Hyper-V virtual machines.", ServiceTier.Optional),
+        new("DPS", "Diagnostic Policy Service", "Windows troubleshooters and problem detection.", ServiceTier.Optional),
+        new("WdiServiceHost", "Diagnostic Service Host", "Windows troubleshooters.", ServiceTier.Optional),
+    };
+
+    // Hard stop list. Even if one of these were ever added to the catalog by mistake, it
+    // is never offered or stopped: audio, networking, security, Bluetooth, Xbox (Game Pass,
+    // CoD and Xbox-app games need it), anti-cheat, launchers, GPU drivers and input.
+    private static readonly string[] NeverStopPrefixes =
+    {
+        "Audiosrv", "AudioEndpointBuilder", "Dhcp", "Dnscache", "NlaSvc", "netprofm", "Wcmsvc", "WlanSvc", "iphlpsvc",
+        "mpssvc", "BFE", "WinDefend", "WdNisSvc", "SecurityHealthService", "wscsvc", "Sense", "mpsdrv",
+        "bthserv", "BthAvctpSvc", "BTAGService", "BluetoothUserService", "DevicesFlowUserSvc",
+        "Xbl", "XboxGipSvc", "XboxNetApiSvc", "GamingServices",
+        "vgc", "vgk", "EasyAntiCheat", "BEService", "FACEIT", "Steam Client Service", "EABackgroundService", "UbisoftGameLauncher",
+        "NVDisplay", "AMD External Events", "AMD Crash Defender", "igfx", "hidserv",
+        "Themes", "EventLog", "RpcSs", "UsoSvc", "WaaSMedicSvc", "TokenBroker", "wlidsvc",
     };
 
     private static readonly Dictionary<string, ServiceCandidate> CatalogByName =
-        Catalog.ToDictionary(c => c.ServiceName, StringComparer.OrdinalIgnoreCase);
+        Catalog.Where(c => !c.IsPrefix).ToDictionary(c => c.ServiceName, StringComparer.OrdinalIgnoreCase);
+
+    private static readonly ServiceCandidate[] PrefixCandidates = Catalog.Where(c => c.IsPrefix).ToArray();
+
+    /// <summary>
+    /// The catalog entry for an installed service name, matching per-user and versioned
+    /// services by prefix. Anything on the never-stop list is refused outright.
+    /// </summary>
+    public static bool TryMatchCatalog(string serviceName, out ServiceCandidate candidate)
+    {
+        candidate = null!;
+        if (string.IsNullOrWhiteSpace(serviceName) || IsNeverStop(serviceName))
+        {
+            return false;
+        }
+
+        if (CatalogByName.TryGetValue(serviceName, out var exact))
+        {
+            candidate = exact;
+            return true;
+        }
+
+        foreach (var prefixed in PrefixCandidates)
+        {
+            if (serviceName.StartsWith(prefixed.MatchPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                candidate = prefixed;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>True for a catalog key (as saved in profiles), e.g. "SysMain" or "cbdhsvc_".</summary>
+    public static bool IsCatalogKey(string key)
+    {
+        return Catalog.Any(c => string.Equals(c.ServiceName, key, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static bool IsNeverStop(string serviceName)
+    {
+        foreach (var prefix in NeverStopPrefixes)
+        {
+            if (serviceName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private readonly string _statePath;
     private readonly object _stateSync = new();
@@ -150,7 +247,7 @@ public sealed class ServiceControlService
         {
             try
             {
-                if (!CatalogByName.TryGetValue(service.ServiceName, out var candidate))
+                if (!TryMatchCatalog(service.ServiceName, out var candidate))
                 {
                     continue;
                 }
@@ -166,7 +263,7 @@ public sealed class ServiceControlService
                     continue;
                 }
 
-                result.Add(new RunningServiceInfo(candidate, service.DisplayName));
+                result.Add(new RunningServiceInfo(candidate, service.DisplayName, service.ServiceName));
             }
             catch (Exception ex)
             {
@@ -188,7 +285,7 @@ public sealed class ServiceControlService
     {
         // Defence in depth: re-check every name against the allowlist, whatever the caller sent.
         var targets = serviceNames
-            .Where(n => CatalogByName.ContainsKey(n))
+            .Where(n => TryMatchCatalog(n, out _))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         var refused = serviceNames.Count - targets.Count;
@@ -727,12 +824,18 @@ public enum ServiceTier
     Optional = 1
 }
 
+/// <param name="ServiceName">Catalog key: an exact service name, or a prefix ending in "_" or "*".</param>
 public sealed record ServiceCandidate(string ServiceName, string FriendlyName, string Description, ServiceTier Tier)
 {
     public bool DefaultSelected => Tier == ServiceTier.Recommended;
+
+    public bool IsPrefix => ServiceName.EndsWith('_') || ServiceName.EndsWith('*');
+
+    public string MatchPrefix => ServiceName.TrimEnd('*');
 }
 
-public sealed record RunningServiceInfo(ServiceCandidate Candidate, string DisplayName);
+/// <param name="ServiceName">The installed service's real name (e.g. cbdhsvc_1a2b3c).</param>
+public sealed record RunningServiceInfo(ServiceCandidate Candidate, string DisplayName, string ServiceName);
 
 public sealed record AppServiceTarget(string ServiceName, string DisplayName, string ExeName);
 

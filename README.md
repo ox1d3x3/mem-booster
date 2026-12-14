@@ -8,7 +8,7 @@
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4?logo=windows11&logoColor=white)](https://www.microsoft.com/windows)
 [![Framework](https://img.shields.io/badge/.NET%208-WinUI%203-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-0.6.23-22C55E)](https://github.com/ox1d3x3/mem-booster/releases)
+[![Version](https://img.shields.io/badge/version-0.7.0-22C55E)](https://github.com/ox1d3x3/mem-booster/releases)
 [![Build](https://img.shields.io/badge/build-self--contained%20x64-0F6B3E)](#build-from-source)
 
 *Created by **Ox1d3x3***
@@ -52,7 +52,8 @@ Profiles are portable XML files. Load a shared profile, or one of the bundled ex
 - **Safety-aware** — protected system, driver, security, launcher, overlay, VPN, and anti-cheat processes are never auto-selected.
 - **Local and shareable profiles** — save your selection locally or export/import portable XML profiles.
 - **Reversible Device Optimise** — opt-in Windows 11 gaming-session settings that can be rolled back.
-- **Stop Services** — pause non-essential Windows services (telemetry, updaters, error reporting) from a curated safe list, and bring them all back with one click.
+- **Gaming Mode** — after every boost, Mem-Booster offers to stop the running Windows services that interrupt gaming (search indexing, SysMain, updates, telemetry, background updaters). You pick; nothing is ever disabled, so one restart returns your normal workstation.
+- **Stop Services** — the same curated list on demand, with one-click **Restore Services**.
 - **Publisher column** — see who makes each app, and search by publisher.
 - **Reclaimable-memory estimate** — see roughly how much RAM your selection will free before you boost.
 - **Freed-RAM readout** — after each boost the memory card shows how much free RAM you actually gained, updated again once Windows settles. Back-to-back boosts are counted together.
@@ -83,9 +84,9 @@ Profiles are portable XML files. Load a shared profile, or one of the bundled ex
 3. Select apps manually, or use **Safe Select**, **Extreme Select**, or **Aggressive Select**.
 4. Review the **Selected apps** panel on the right.
 5. *(Optional)* Click **Device Optimise** and choose the Windows 11 settings you want to apply.
-6. *(Optional)* Click **Stop Services** and choose which background services to pause.
-7. Click **BOOST NOW**.
-8. After gaming, use **Revert Device Optimise** and **Restore Services** if you used them.
+6. Click **BOOST NOW**.
+7. **Gaming Mode** opens straight away with the services that can interrupt gaming. Tick what you want (or **Select all**) and press **Stop selected**, or **Skip**.
+8. After gaming, restart Windows, or use **Restore Services** and **Revert Device Optimise**.
 9. Restart Windows when you want all closed background apps and services to return to normal.
 
 > **Tip:** Apps are scanned once on launch. Use **Refresh Running Apps** to re-scan at any time.
@@ -110,11 +111,13 @@ Mem-Booster supports both local and shareable XML profiles.
 
 | Action | What it does |
 | --- | --- |
-| **Save Current Profile** | Saves your current selection to this PC. |
-| **Export XML** | Creates a portable, shareable `.xml` profile. |
+| **Save Current Profile** | Saves your current apps **and Gaming Mode services** to this PC. |
+| **Export XML** | Creates a portable, shareable `.xml` profile with both. |
 | **Load XML** | Imports a profile and replaces your current selection. |
 
-If a profile contains apps that are not installed or not currently running, Mem-Booster skips them automatically. Hard-protected system processes are never imported.
+Gaming Mode services are pre-ticked from your profile. Tick **Stop my saved services after every boost without asking** to skip the step entirely next time (change it again from **Stop Services**).
+
+If a profile contains apps that are not installed or not currently running, Mem-Booster skips them automatically. Hard-protected system processes are never imported, and only services on Mem-Booster's allowlist are ever read from a profile.
 
 ---
 
@@ -162,19 +165,20 @@ Mem-Booster intentionally does **not** disable or modify antivirus, Defender, Me
 
 ---
 
-## Stop Services
+## Gaming Mode and Stop Services
 
-**Stop Services** (requires administrator mode) lists the services from Mem-Booster's safe list that are running right now, and lets you choose which to pause for your session.
+The running services are checked in the background when Mem-Booster starts and again during each boost, so the Gaming Mode step opens instantly afterwards. It needs administrator mode; without it, Mem-Booster offers to relaunch as admin once per session.
 
 | Group | Examples | Default |
 | --- | --- | --- |
-| **Recommended** | Telemetry (DiagTrack), Windows Error Reporting, Program Compatibility Assistant, Downloaded Maps, Fax, Geolocation, and browser/Adobe background updaters | Ticked |
-| **Optional** | SysMain, Print Spooler, BITS, Windows Update, Delivery Optimization | Unticked |
+| **Biggest gaming impact** | SysMain, Windows Search indexing, telemetry (DiagTrack), Delivery Optimization, Windows Update and BITS, Error Reporting, Optimize Drives, NVIDIA telemetry, Edge/Chrome/Brave/Firefox/Adobe updaters | Ticked |
+| **Situational** | Print Spooler, scanners, network discovery and casting, Phone Link, clipboard history, Game Bar recording, file sharing, Hyper-V/WSL, troubleshooters | Unticked |
+| **Never touched** | Audio, networking, firewall, Defender, Bluetooth, Xbox services, anti-cheat (Vanguard, EasyAntiCheat, BattlEye, FACEIT), Steam/EA/Ubisoft, GPU drivers, input | Not shown |
 
 How it stays safe:
 
-- **Allowlist only.** Mem-Booster can only ever stop services on its built-in list — nothing else, whatever is requested.
-- **Stop, never reconfigure.** Startup types are never changed, so a restart always returns every service to normal.
+- **Allowlist only.** Mem-Booster can only ever stop services on its built-in list, plus a hard never-stop list on top.
+- **Stop, never reconfigure.** Startup types are never changed, so a restart always returns every service to normal: competitive gaming station for the session, normal workstation after one restart.
 - **No cascades.** A service with any running dependent is skipped rather than taking other services down with it.
 - **Remembered.** Every service Mem-Booster stops is recorded, so **Restore Services** works even after you close and reopen the app.
 

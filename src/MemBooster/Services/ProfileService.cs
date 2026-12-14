@@ -8,6 +8,8 @@ public sealed class ProfileService
     private static readonly XName RootName = "MemBoosterProfile";
     private static readonly XName ProcessesName = "Processes";
     private static readonly XName ProcessName = "Process";
+    private static readonly XName ServicesName = "Services";
+    private static readonly XName ServiceName = "Service";
 
     public string AppDataDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -106,10 +108,14 @@ public sealed class ProfileService
         return LoadProfile(LocalProfilePath);
     }
 
-    public void SaveLocalProfile(IEnumerable<string> executableNames)
+    public void SaveLocalProfile(IEnumerable<string> executableNames, IEnumerable<string>? serviceNames = null, bool autoStopServices = false)
     {
         Directory.CreateDirectory(AppDataDirectory);
-        SaveProfile(LocalProfilePath, new ProfileData("Local Gaming Boost", executableNames));
+        SaveProfile(LocalProfilePath, new ProfileData("Local Gaming Boost", executableNames)
+        {
+            ServiceNames = (serviceNames ?? Array.Empty<string>()).ToArray(),
+            AutoStopServices = autoStopServices
+        });
     }
 
     public ProfileData LoadProfile(string path)
@@ -132,7 +138,23 @@ public sealed class ProfileService
             .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
             .ToArray() ?? Array.Empty<string>();
 
-        return new ProfileData(profileName, names);
+        // Gaming Mode services (v0.7.0+). Only catalog keys survive, so a hand-edited or
+        // shared profile can never smuggle in a service outside the allowlist.
+        var servicesElement = root.Element(ServicesName);
+        var services = servicesElement?
+            .Elements(ServiceName)
+            .Select(e => (string?)e.Attribute("name"))
+            .Where(v => !string.IsNullOrWhiteSpace(v) && ServiceControlService.IsCatalogKey(v!))
+            .Select(v => v!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
+            .ToArray() ?? Array.Empty<string>();
+
+        return new ProfileData(profileName, names)
+        {
+            ServiceNames = services,
+            AutoStopServices = services.Length > 0 && (bool?)servicesElement?.Attribute("autoStop") == true
+        };
     }
 
     public void SaveProfile(string path, ProfileData profile)
@@ -163,6 +185,18 @@ public sealed class ProfileService
                     names.Select(name => new XElement(ProcessName,
                         new XAttribute("executable", name))))));
 
+        var services = profile.ServiceNames
+            .Where(ServiceControlService.IsCatalogKey)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (services.Length > 0)
+        {
+            document.Root!.Add(new XElement(ServicesName,
+                new XAttribute("autoStop", profile.AutoStopServices),
+                services.Select(name => new XElement(ServiceName, new XAttribute("name", name)))));
+        }
+
         document.Save(path);
     }
 
@@ -176,7 +210,14 @@ public sealed class ProfileService
 
 }
 
-public sealed record ProfileData(string Name, IEnumerable<string> ExecutableNames);
+public sealed record ProfileData(string Name, IEnumerable<string> ExecutableNames)
+{
+    /// <summary>Gaming Mode service catalog keys chosen for this profile.</summary>
+    public IReadOnlyCollection<string> ServiceNames { get; init; } = Array.Empty<string>();
+
+    /// <summary>Stop the saved services after every boost without asking.</summary>
+    public bool AutoStopServices { get; init; }
+}
 
 /// <param name="LastUpdateCheckUtc">When GitHub was last asked for the latest release.</param>
 /// <param name="LatestReleaseVersion">What it said, reused until the next check.</param>

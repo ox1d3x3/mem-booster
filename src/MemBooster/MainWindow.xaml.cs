@@ -46,6 +46,11 @@ public sealed partial class MainWindow : Window
     private int _boostChainCount;
 
     private readonly HashSet<string> _selectedProcessNames = new(StringComparer.OrdinalIgnoreCase);
+
+    // Gaming Mode: service catalog keys chosen for the profile, and whether to stop them
+    // after every boost without asking.
+    private readonly HashSet<string> _selectedServiceKeys = new(StringComparer.OrdinalIgnoreCase);
+    private bool _autoStopServices;
     private readonly List<ProcessGroup> _allProcessGroups = new();
     private readonly Stopwatch _operationWatch = new();
     private readonly string _appDataDirectory;
@@ -89,8 +94,9 @@ public sealed partial class MainWindow : Window
             _selectedProcessNames.Add(SafetyRules.NormaliseProcessName(name));
         }
 
+        ApplyProfileServices(localProfile);
         ProfileStatusTextBlock.Text = _selectedProcessNames.Count > 0
-            ? $"Loaded local profile with {_selectedProcessNames.Count} app(s)."
+            ? $"Loaded local profile with {DescribeProfileContents()}."
             : "No saved profile loaded.";
 
         _profileService.ClearRestoreSession();
@@ -101,6 +107,7 @@ public sealed partial class MainWindow : Window
         {
             PlayEntranceAnimation();
             StartAutoClose();
+            StartServiceScan(); // Ready before the first boost, so the services step opens instantly.
 
             // Forget services Windows already restarted (e.g. after a reboot), off the UI thread.
             var pruneTask = Task.Run(() => _serviceControlService.PruneRestartedServices(line => _loggerService.WriteServices(line)));
@@ -1131,7 +1138,7 @@ public sealed partial class MainWindow : Window
             {
                 try
                 {
-                    _profileService.SaveLocalProfile(_selectedProcessNames);
+                    _profileService.SaveLocalProfile(_selectedProcessNames, _selectedServiceKeys, _autoStopServices);
                     if (AdminService.RelaunchAsAdministrator())
                     {
                         Close();
@@ -1215,6 +1222,8 @@ public sealed partial class MainWindow : Window
         _busyOperation = true;
         _operationWatch.Restart();
         AnimateBoostGlow();
+        StartServiceScan(); // Fresh Gaming Mode scan runs alongside the boost.
+        var boostCompleted = false;
 
         try
         {
@@ -1362,6 +1371,7 @@ public sealed partial class MainWindow : Window
             // Re-scan shortly after so apps Windows restarts show up, and tag them.
             var closedThisBoost = result.ClosedExeNames.Concat(serviceClosedExes).ToArray();
             _ = CheckForRespawnsAsync(closedThisBoost, ++_boostVersion, availableBefore);
+            boostCompleted = true;
         }
         catch (Exception ex)
         {
@@ -1376,6 +1386,11 @@ public sealed partial class MainWindow : Window
             HideProgress();
             _busyOperation = false;
             _lastBoostFinishedUtc = DateTime.UtcNow;
+        }
+
+        if (boostCompleted && !_isClosing)
+        {
+            await OfferGamingModeServicesAsync();
         }
     }
 
@@ -1479,8 +1494,8 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        _profileService.SaveLocalProfile(_selectedProcessNames);
-        ProfileStatusTextBlock.Text = $"Current profile saved with {_selectedProcessNames.Count} app(s).";
+        _profileService.SaveLocalProfile(_selectedProcessNames, _selectedServiceKeys, _autoStopServices);
+        ProfileStatusTextBlock.Text = $"Current profile saved with {DescribeProfileContents()}.";
         StatusTextBlock.Text = "Current profile saved to this PC.";
     }
 
@@ -1500,7 +1515,11 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            _profileService.SaveProfile(filePath, new ProfileData("Gaming Boost", _selectedProcessNames));
+            _profileService.SaveProfile(filePath, new ProfileData("Gaming Boost", _selectedProcessNames)
+            {
+                ServiceNames = _selectedServiceKeys.ToArray(),
+                AutoStopServices = _autoStopServices
+            });
             StatusTextBlock.Text = $"Profile exported ({_selectedProcessNames.Count} app(s)): {Path.GetFileName(filePath)}";
         }
         catch (Exception ex)
@@ -1521,6 +1540,7 @@ public sealed partial class MainWindow : Window
             }
 
             var profile = _profileService.LoadProfile(filePath);
+            ApplyProfileServices(profile);
             SetSelection(profile.ExecutableNames, $"Loaded XML: {profile.Name}");
             StatusTextBlock.Text = $"Loaded profile: {Path.GetFileName(filePath)}";
         }
@@ -1838,7 +1858,7 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            _profileService.SaveLocalProfile(_selectedProcessNames);
+            _profileService.SaveLocalProfile(_selectedProcessNames, _selectedServiceKeys, _autoStopServices);
             if (AdminService.RelaunchAsAdministrator())
             {
                 Close();
@@ -1877,40 +1897,190 @@ public sealed partial class MainWindow : Window
 
         var serviceTrace = new LogBuffer();
         var running = await Task.Run(() => _serviceControlService.GetStoppableRunningServices(line => serviceTrace.Add(line)));
+        _ = Task.Run(() => _loggerService.WriteServicesBatch(serviceTrace));
         if (running.Count == 0)
         {
-            _ = Task.Run(() => _loggerService.WriteServicesBatch(serviceTrace));
             await ShowMessageAsync("Nothing to stop", "None of the services Mem-Booster can safely stop are running right now.");
             return;
         }
 
-        var chosen = await ShowServicesDialogAsync(running);
-        if (chosen is null || chosen.Count == 0)
+        var choice = await ShowServicesDialogAsync(running, afterBoost: false);
+        if (choice is null || choice.ServiceNames.Count == 0)
         {
             StatusTextBlock.Text = "Stop Services cancelled.";
+            return;
+        }
+
+        RememberServiceChoice(choice);
+        await StopChosenServicesAsync(choice.ServiceNames, showSummary: true);
+    }
+
+    // ═══════════════════════════════════════════
+    // GAMING MODE (services step after a boost)
+    // ═══════════════════════════════════════════
+    // Services that interfere with gaming are checked in the background when the app
+    // starts and again while each boost runs, so this step opens with no wait. Only
+    // services on the allowlist that are running right now are shown. They are only
+    // ever stopped, never disabled: Restore Services or a restart brings back the
+    // normal workstation.
+
+    private Task<IReadOnlyList<RunningServiceInfo>>? _serviceScanTask;
+    private bool _gamingModeAdminPromptShown;
+
+    private void StartServiceScan()
+    {
+        _serviceScanTask = Task.Run(() =>
+        {
+            var trace = new LogBuffer();
+            var watch = Stopwatch.StartNew();
+            var found = _serviceControlService.GetStoppableRunningServices(line => trace.Add(line));
+            trace.Add($"Gaming Mode scan: {found.Count} stoppable service(s) running; elapsedMs={watch.ElapsedMilliseconds}");
+            _loggerService.WriteServicesBatch(trace);
+            return found;
+        });
+    }
+
+    private async Task OfferGamingModeServicesAsync()
+    {
+        try
+        {
+            var running = _serviceScanTask is null
+                ? Array.Empty<RunningServiceInfo>()
+                : await _serviceScanTask;
+            if (running.Count == 0 || _isClosing)
+            {
+                return;
+            }
+
+            if (!AdminService.IsCurrentProcessElevated())
+            {
+                // Ask once per session; a boost without admin is still a good boost.
+                if (_gamingModeAdminPromptShown)
+                {
+                    return;
+                }
+
+                _gamingModeAdminPromptShown = true;
+                if (_selectedProcessNames.Count > 0)
+                {
+                    _profileService.SaveLocalProfile(_selectedProcessNames, _selectedServiceKeys, _autoStopServices);
+                }
+
+                await EnsureElevatedAsync(
+                    "Gaming Mode",
+                    $"{running.Count} running Windows service(s) can interrupt gaming (search indexing, updates, telemetry). Stopping them needs administrator rights.");
+                return;
+            }
+
+            if (_autoStopServices && _selectedServiceKeys.Count > 0)
+            {
+                // The profile says: stop my saved services without asking.
+                var saved = running
+                    .Where(r => _selectedServiceKeys.Contains(r.Candidate.ServiceName))
+                    .Select(r => r.ServiceName)
+                    .ToList();
+                if (saved.Count > 0)
+                {
+                    await StopChosenServicesAsync(saved, showSummary: false);
+                }
+
+                return;
+            }
+
+            var choice = await ShowServicesDialogAsync(running, afterBoost: true);
+            if (choice is null || choice.ServiceNames.Count == 0)
+            {
+                StatusTextBlock.Text += " Gaming Mode services skipped.";
+                return;
+            }
+
+            RememberServiceChoice(choice);
+            await StopChosenServicesAsync(choice.ServiceNames, showSummary: true);
+        }
+        catch (Exception ex)
+        {
+            _loggerService.WriteServices("Gaming Mode step failed: " + ex);
+        }
+    }
+
+    // The ticked services become the profile's service selection; it's written to disk
+    // when you save the profile (or export XML), exactly like app selections.
+    private void RememberServiceChoice(ServiceChoice choice)
+    {
+        _selectedServiceKeys.Clear();
+        foreach (var key in choice.CatalogKeys)
+        {
+            _selectedServiceKeys.Add(key);
+        }
+
+        _autoStopServices = choice.AutoStop && _selectedServiceKeys.Count > 0;
+        ProfileStatusTextBlock.Text = $"Selection: {DescribeProfileContents()} (save the profile to keep it).";
+    }
+
+    private void ApplyProfileServices(ProfileData profile)
+    {
+        _selectedServiceKeys.Clear();
+        foreach (var key in profile.ServiceNames)
+        {
+            _selectedServiceKeys.Add(key);
+        }
+
+        _autoStopServices = profile.AutoStopServices && _selectedServiceKeys.Count > 0;
+    }
+
+    private string DescribeProfileContents()
+    {
+        var text = $"{_selectedProcessNames.Count} app(s)";
+        if (_selectedServiceKeys.Count > 0)
+        {
+            text += $" and {_selectedServiceKeys.Count} service(s){(_autoStopServices ? ", stopped automatically" : string.Empty)}";
+        }
+
+        return text;
+    }
+
+    private async Task StopChosenServicesAsync(IReadOnlyCollection<string> serviceNames, bool showSummary)
+    {
+        // The post-boost re-check may be running for a moment; wait for it rather than
+        // dropping the user's choice.
+        for (var waited = 0; _busyOperation && waited < 100 && !_isClosing; waited++)
+        {
+            await Task.Delay(100);
+        }
+
+        if (_busyOperation || _isClosing)
+        {
+            StatusTextBlock.Text = "Gaming Mode: busy, services not stopped. Try Stop Services in a moment.";
             return;
         }
 
         _busyOperation = true;
         try
         {
-            ShowProgress($"Stopping {chosen.Count} service(s)...", 30);
-            var result = await Task.Run(() => _serviceControlService.StopServices(chosen, line => serviceTrace.Add(line)));
+            ShowProgress($"Stopping {serviceNames.Count} service(s)...", 30);
+            var serviceTrace = new LogBuffer();
+            var result = await Task.Run(() => _serviceControlService.StopServices(serviceNames, line => serviceTrace.Add(line)));
 
             RestoreServicesButton.IsEnabled = _serviceControlService.HasStoppedServices();
-            StatusTextBlock.Text = $"{result.Summary}. Use Restore Services to bring them back, or restart Windows.";
+            StatusTextBlock.Text = $"Gaming Mode: {result.Summary}. Restart Windows or press Restore Services to return to normal.";
             _ = Task.Run(() =>
             {
                 _loggerService.WriteServicesBatch(serviceTrace);
-                _loggerService.WriteServicesBatch(result.Messages.Select(m => "  " + m).Prepend(result.Summary));
+                _loggerService.WriteServicesBatch(result.Messages.Select(m => "  " + m).Prepend("Gaming Mode: " + result.Summary));
             });
 
             ShowProgress("Services stopped.", 100);
             RefreshMemory();
 
-            if (result.Messages.Count > 0)
+            if (showSummary && (result.Stopped > 0 || result.Messages.Count > 0))
             {
-                await ShowMessageAsync("Stop Services", $"{result.Summary}\n\n{string.Join("\n", result.Messages.Take(12))}");
+                var details = result.Messages.Count > 0
+                    ? $"\n\n{string.Join("\n", result.Messages.Take(12))}"
+                    : string.Empty;
+                await ShowMessageAsync(
+                    "Gaming Mode on",
+                    $"Stopped {result.Stopped} service(s) that interfere with gaming.{details}\n\n" +
+                    "Nothing was disabled: restart Windows, or press Restore Services, to get your normal workstation back.");
             }
         }
         catch (Exception ex)
@@ -2013,19 +2183,36 @@ public sealed partial class MainWindow : Window
         return false;
     }
 
-    private async Task<List<string>?> ShowServicesDialogAsync(IReadOnlyList<RunningServiceInfo> services)
+    private sealed record ServiceChoice(IReadOnlyList<string> ServiceNames, IReadOnlyList<string> CatalogKeys, bool AutoStop);
+
+    private async Task<ServiceChoice?> ShowServicesDialogAsync(IReadOnlyList<RunningServiceInfo> services, bool afterBoost)
     {
-        var checks = new List<CheckBox>();
-        var panel = new StackPanel { Spacing = 10 };
+        // Pre-tick what the profile saved; with nothing saved, tick the biggest-impact tier.
+        var useSaved = _selectedServiceKeys.Count > 0;
+        bool IsPreselected(RunningServiceInfo s) => useSaved
+            ? _selectedServiceKeys.Contains(s.Candidate.ServiceName)
+            : s.Candidate.DefaultSelected;
+
+        var checks = new List<(CheckBox Box, RunningServiceInfo Service)>();
+        var panel = new StackPanel { Spacing = 8 };
 
         panel.Children.Add(new TextBlock
         {
-            Text = "Only services on Mem-Booster's safe list are shown. Startup settings are never changed — " +
-                   "everything returns to normal with Restore Services or a restart.",
+            Text = (afterBoost ? "Boost done. " : string.Empty) +
+                   "These running services can interrupt gaming with background disk, CPU or network activity. " +
+                   "They're only stopped, never disabled: restart Windows or press Restore Services to get your normal workstation back.",
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
-            Opacity = 0.8
+            Opacity = 0.85
         });
+
+        var selectAll = new CheckBox
+        {
+            Content = "Select all",
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Margin = new Thickness(0, 4, 0, 0)
+        };
+        panel.Children.Add(selectAll);
 
         ServiceTier? currentTier = null;
         foreach (var service in services)
@@ -2035,24 +2222,26 @@ public sealed partial class MainWindow : Window
                 currentTier = service.Candidate.Tier;
                 panel.Children.Add(new TextBlock
                 {
-                    Text = currentTier == ServiceTier.Recommended ? "Recommended" : "Optional — review before stopping",
+                    Text = currentTier == ServiceTier.Recommended
+                        ? "Biggest gaming impact"
+                        : "Situational: you lose the feature until restored",
                     FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                    Margin = new Thickness(0, 8, 0, 0)
+                    Margin = new Thickness(0, 10, 0, 0)
                 });
             }
 
             var check = new CheckBox
             {
-                Content = service.DisplayName,
-                IsChecked = service.Candidate.DefaultSelected,
-                Tag = service.Candidate.ServiceName
+                Content = service.Candidate.FriendlyName,
+                IsChecked = IsPreselected(service)
             };
+            ToolTipService.SetToolTip(check, $"{service.ServiceName} ({service.DisplayName})");
 
-            checks.Add(check);
+            checks.Add((check, service));
             panel.Children.Add(check);
             panel.Children.Add(new TextBlock
             {
-                Text = $"{service.Candidate.ServiceName} • {service.Candidate.Description}",
+                Text = service.Candidate.Description,
                 Foreground = new SolidColorBrush(Microsoft.UI.Colors.Gray),
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = 12,
@@ -2060,12 +2249,70 @@ public sealed partial class MainWindow : Window
             });
         }
 
+        // Select all <-> individual boxes, kept in step without feedback loops.
+        var syncing = false;
+        void SyncSelectAll()
+        {
+            if (syncing)
+            {
+                return;
+            }
+
+            syncing = true;
+            var ticked = checks.Count(c => c.Box.IsChecked == true);
+            selectAll.IsChecked = ticked == checks.Count ? true : ticked == 0 ? false : null;
+            syncing = false;
+        }
+
+        void SetAll(bool value)
+        {
+            if (syncing)
+            {
+                return;
+            }
+
+            syncing = true;
+            foreach (var c in checks)
+            {
+                c.Box.IsChecked = value;
+            }
+
+            syncing = false;
+        }
+
+        selectAll.Checked += (_, _) => SetAll(true);
+        selectAll.Unchecked += (_, _) => SetAll(false);
+        foreach (var c in checks)
+        {
+            c.Box.Checked += (_, _) => SyncSelectAll();
+            c.Box.Unchecked += (_, _) => SyncSelectAll();
+        }
+
+        SyncSelectAll();
+
+        var autoStop = new CheckBox
+        {
+            Content = "Stop my saved services after every boost without asking",
+            IsChecked = _autoStopServices,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+        panel.Children.Add(autoStop);
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Your ticks are kept with your apps: Save Current Profile or Export XML to keep them for next time.",
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 12,
+            Opacity = 0.7
+        });
+
         var dialog = new ContentDialog
         {
-            Title = $"Stop Services ({services.Count} running)",
+            Title = afterBoost
+                ? $"Gaming Mode: {services.Count} service(s) can interrupt gaming"
+                : $"Stop Services ({services.Count} running)",
             Content = new ScrollViewer { Content = panel, MaxHeight = 560 },
             PrimaryButtonText = "Stop selected",
-            CloseButtonText = "Cancel",
+            CloseButtonText = afterBoost ? "Skip" : "Cancel",
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = RootGrid.XamlRoot
         };
@@ -2075,10 +2322,11 @@ public sealed partial class MainWindow : Window
             return null;
         }
 
-        return checks
-            .Where(c => c.IsChecked == true && c.Tag is string)
-            .Select(c => (string)c.Tag)
-            .ToList();
+        var chosen = checks.Where(c => c.Box.IsChecked == true).Select(c => c.Service).ToList();
+        return new ServiceChoice(
+            chosen.Select(c => c.ServiceName).ToList(),
+            chosen.Select(c => c.Candidate.ServiceName).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+            autoStop.IsChecked == true);
     }
 
     private async Task<List<string>?> ShowDeviceOptionsDialogAsync(IReadOnlyList<DeviceOptimizationOption> options)
