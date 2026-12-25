@@ -11,9 +11,15 @@ public sealed class ProfileService
     private static readonly XName ServicesName = "Services";
     private static readonly XName ServiceName = "Service";
 
-    public string AppDataDirectory { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "Mem-Booster");
+    /// <param name="appDataDirectory">Where files are kept; %APPDATA%\Mem-Booster unless a test says otherwise.</param>
+    public ProfileService(string? appDataDirectory = null)
+    {
+        AppDataDirectory = appDataDirectory ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "Mem-Booster");
+    }
+
+    public string AppDataDirectory { get; }
 
     public string LocalProfilePath => Path.Combine(AppDataDirectory, "local-profile.xml");
 
@@ -52,7 +58,15 @@ public sealed class ProfileService
                 IsValidTheme(theme) ? theme : "Dark",
                 lastCheck,
                 (string?)root?.Attribute("latestRelease"),
-                (string?)root?.Attribute("latestReleaseUrl"));
+                (string?)root?.Attribute("latestReleaseUrl"))
+            {
+                SmartClose = !string.Equals((string?)root?.Attribute("smartClose"), "false", StringComparison.OrdinalIgnoreCase),
+                FastBoost = ReadFlag(root, "fastBoost"),
+                ConfirmBoost = !string.Equals((string?)root?.Attribute("confirmBoost"), "false", StringComparison.OrdinalIgnoreCase),
+                BoostWarningAccepted = ReadFlag(root, "boostWarningAccepted"),
+                GamePath = (string?)root?.Attribute("gamePath"),
+                GameTitle = (string?)root?.Attribute("gameTitle")
+            };
         }
         catch
         {
@@ -67,7 +81,20 @@ public sealed class ProfileService
             Directory.CreateDirectory(AppDataDirectory);
             var root = new XElement("MemBoosterSettings",
                 new XAttribute("version", AppInfo.Version),
-                new XAttribute("theme", IsValidTheme(settings.Theme) ? settings.Theme : "Dark"));
+                new XAttribute("theme", IsValidTheme(settings.Theme) ? settings.Theme : "Dark"),
+                new XAttribute("smartClose", settings.SmartClose),
+                new XAttribute("fastBoost", settings.FastBoost),
+                new XAttribute("confirmBoost", settings.ConfirmBoost),
+                new XAttribute("boostWarningAccepted", settings.BoostWarningAccepted));
+
+            if (!string.IsNullOrWhiteSpace(settings.GamePath))
+            {
+                root.Add(new XAttribute("gamePath", settings.GamePath));
+                if (!string.IsNullOrWhiteSpace(settings.GameTitle))
+                {
+                    root.Add(new XAttribute("gameTitle", settings.GameTitle));
+                }
+            }
 
             if (settings.LastUpdateCheckUtc is { } lastCheck)
             {
@@ -108,13 +135,14 @@ public sealed class ProfileService
         return LoadProfile(LocalProfilePath);
     }
 
-    public void SaveLocalProfile(IEnumerable<string> executableNames, IEnumerable<string>? serviceNames = null, bool autoStopServices = false)
+    public void SaveLocalProfile(IEnumerable<string> executableNames, IEnumerable<string>? serviceNames = null, bool autoStopServices = false, bool highPerformancePower = false)
     {
         Directory.CreateDirectory(AppDataDirectory);
         SaveProfile(LocalProfilePath, new ProfileData("Local Gaming Boost", executableNames)
         {
             ServiceNames = (serviceNames ?? Array.Empty<string>()).ToArray(),
-            AutoStopServices = autoStopServices
+            AutoStopServices = autoStopServices,
+            HighPerformancePower = highPerformancePower
         });
     }
 
@@ -153,8 +181,15 @@ public sealed class ProfileService
         return new ProfileData(profileName, names)
         {
             ServiceNames = services,
-            AutoStopServices = services.Length > 0 && (bool?)servicesElement?.Attribute("autoStop") == true
+            AutoStopServices = services.Length > 0 && ReadFlag(servicesElement, "autoStop"),
+            HighPerformancePower = ReadFlag(servicesElement, "highPerformancePower")
         };
+    }
+
+    // Anything but a clear "true" means off, so a damaged flag can't stop the profile loading.
+    private static bool ReadFlag(XElement? element, string name)
+    {
+        return bool.TryParse((string?)element?.Attribute(name), out var value) && value;
     }
 
     public void SaveProfile(string path, ProfileData profile)
@@ -190,14 +225,47 @@ public sealed class ProfileService
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
             .ToArray();
-        if (services.Length > 0)
+        if (services.Length > 0 || profile.HighPerformancePower)
         {
             document.Root!.Add(new XElement(ServicesName,
                 new XAttribute("autoStop", profile.AutoStopServices),
+                new XAttribute("highPerformancePower", profile.HighPerformancePower),
                 services.Select(name => new XElement(ServiceName, new XAttribute("name", name)))));
         }
 
         document.Save(path);
+    }
+
+    private string HandoverPath => Path.Combine(AppDataDirectory, "handover.xml");
+
+    /// <summary>
+    /// Carries the current, possibly unsaved, selection across a relaunch as administrator
+    /// without touching the profile you saved.
+    /// </summary>
+    public void SaveHandover(ProfileData selection) => SaveProfile(HandoverPath, selection);
+
+    /// <summary>Reads the handed-over selection once, then deletes it.</summary>
+    public ProfileData? TakeHandover()
+    {
+        try
+        {
+            return File.Exists(HandoverPath) ? LoadProfile(HandoverPath) : null;
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            try
+            {
+                File.Delete(HandoverPath);
+            }
+            catch
+            {
+                // Overwritten by the next handover.
+            }
+        }
     }
 
     public void ClearRestoreSession()
@@ -217,11 +285,32 @@ public sealed record ProfileData(string Name, IEnumerable<string> ExecutableName
 
     /// <summary>Stop the saved services after every boost without asking.</summary>
     public bool AutoStopServices { get; init; }
+
+    /// <summary>Use the High performance power plan for the session (see PowerPlanService).</summary>
+    public bool HighPerformancePower { get; init; }
 }
 
 /// <param name="LastUpdateCheckUtc">When GitHub was last asked for the latest release.</param>
 /// <param name="LatestReleaseVersion">What it said, reused until the next check.</param>
 public sealed record AppSettings(string Theme, DateTime? LastUpdateCheckUtc, string? LatestReleaseVersion, string? LatestReleaseUrl)
 {
+    /// <summary>Ask apps to close normally before forcing them.</summary>
+    public bool SmartClose { get; init; } = true;
+
+    /// <summary>Skip the polite close and shorten every wait.</summary>
+    public bool FastBoost { get; init; }
+
+    /// <summary>Show a short confirmation before each boost.</summary>
+    public bool ConfirmBoost { get; init; } = true;
+
+    /// <summary>The full first-time warning has been read and accepted.</summary>
+    public bool BoostWarningAccepted { get; init; }
+
+    /// <summary>Game to start after a normal boost (see GameLauncher). Null for none.</summary>
+    public string? GamePath { get; init; }
+
+    /// <summary>Its name. Store links don't contain one.</summary>
+    public string? GameTitle { get; init; }
+
     public static AppSettings Default { get; } = new("Dark", null, null, null);
 }

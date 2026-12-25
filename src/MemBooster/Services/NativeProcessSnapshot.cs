@@ -22,11 +22,15 @@ public static class NativeProcessSnapshot
     private const int OffsetNextEntry = 0;
     private const int OffsetWorkingSetPrivateSize = 8;
     private const int OffsetCreateTime = 32;
+    private const int OffsetUserTime = 40;
+    private const int OffsetKernelTime = 48;
     private const int OffsetImageNameLength = 56;
     private const int OffsetImageNameBuffer = 64;
     private const int OffsetProcessId = 80;
     private const int OffsetParentProcessId = 88;
     private const int OffsetWorkingSetSize = 144;
+    private const int OffsetReadBytes = 232;
+    private const int OffsetWriteBytes = 240;
 
     // Start near the size the last call needed, so most scans make exactly one call.
     private static int _bufferSizeHint = 512 * 1024;
@@ -89,7 +93,11 @@ public static class NativeProcessSnapshot
                 ? CanonicalExeName(Marshal.PtrToStringUni(namePtr, nameBytes / 2))
                 : string.Empty; // PID 0 (System Idle Process) has no name.
 
-            results.Add(new NativeProcessEntry(pid, parentPid, name, workingSet, privateWorkingSet, createTime));
+            results.Add(new NativeProcessEntry(pid, parentPid, name, workingSet, privateWorkingSet, createTime)
+            {
+                CpuTime = Marshal.ReadInt64(entry, OffsetUserTime) + Marshal.ReadInt64(entry, OffsetKernelTime),
+                IoBytes = Marshal.ReadInt64(entry, OffsetReadBytes) + Marshal.ReadInt64(entry, OffsetWriteBytes)
+            });
 
             var next = Marshal.ReadInt32(entry, OffsetNextEntry);
             if (next <= 0)
@@ -154,4 +162,11 @@ public static class NativeProcessSnapshot
 /// <param name="WorkingSetBytes">Total working set, including pages shared with other processes.</param>
 /// <param name="PrivateWorkingSetBytes">Pages only this process uses (Task Manager's "Memory").</param>
 /// <param name="CreateTime">Process start time as a FILETIME tick count (0 when unknown).</param>
-public readonly record struct NativeProcessEntry(int ProcessId, int ParentProcessId, string ExeName, long WorkingSetBytes, long PrivateWorkingSetBytes, long CreateTime);
+public readonly record struct NativeProcessEntry(int ProcessId, int ParentProcessId, string ExeName, long WorkingSetBytes, long PrivateWorkingSetBytes, long CreateTime)
+{
+    /// <summary>Processor time used since it started, in 100 ns ticks.</summary>
+    public long CpuTime { get; init; }
+
+    /// <summary>Bytes read and written since it started.</summary>
+    public long IoBytes { get; init; }
+}

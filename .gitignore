@@ -13,3 +13,5 @@ obj/
 # OS clutter
 Thumbs.db
 .DS_Store
+
+publish-native-aot/

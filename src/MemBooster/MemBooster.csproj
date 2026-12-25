@@ -13,14 +13,16 @@
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <EnableMsixTooling>true</EnableMsixTooling>
-    <PublishSingleFile>true</PublishSingleFile>
+    <PublishSingleFile Condition="'$(MbNativeAot)' != 'true'">true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <AssemblyName>Mem-Booster</AssemblyName>
     <ApplicationIcon>Assets\mem-booster.ico</ApplicationIcon>
-    <Version>0.7.0</Version>
-    <FileVersion>0.7.0.0</FileVersion>
+    <Version>0.11.0</Version>
+    <FileVersion>0.11.0.0</FileVersion>
     <Product>Mem-Booster by Ox1d3x3</Product>
     <Authors>Ox1d3x3</Authors>
+    <!-- Program.cs is the entry point, so a one-click boost never starts WinUI. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
 
   <!-- Lean runtime: a small desktop tool doesn't need a background GC thread, ICU culture
@@ -29,6 +31,15 @@
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <InvariantGlobalization>true</InvariantGlobalization>
     <EventSourceSupport>false</EventSourceSupport>
+    <!-- The app runs for a minute: profiling code to re-optimise it later isn't worth the memory. -->
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <!-- EXPERIMENTAL, off by default: publish-native-aot-experimental.bat passes MbNativeAot=true. -->
+  <PropertyGroup Condition="'$(MbNativeAot)' == 'true'">
+    <PublishAot>true</PublishAot>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishReadyToRun>false</PublishReadyToRun>
   </PropertyGroup>
 
   <ItemGroup>

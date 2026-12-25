@@ -1,0 +1,156 @@
+<UserControl
+    x:Class="MemBooster.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer>
+        <StackPanel Spacing="12">
+            <Border Style="{StaticResource MbCardStyle}" Padding="20,16">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Boost" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Ask before boosting" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="A short confirmation with what will be closed." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ToggleSwitch x:Name="ConfirmSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="Option_Toggled" AutomationProperties.Name="Ask before boosting"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Close apps politely first" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Gives apps a moment to save and exit before they are forced." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ToggleSwitch x:Name="SmartSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="Option_Toggled" AutomationProperties.Name="Close apps politely first"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Fast boost" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Force closes everything at once. Quickest, but apps get no chance to save." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ToggleSwitch x:Name="FastSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="Option_Toggled" AutomationProperties.Name="Fast boost"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource MbCardStyle}" Padding="20,16">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Windows" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Gaming Mode services" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Choose which background services to stop while you play." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Open" Tag="Services" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Open Gaming Mode services"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Startup apps" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Turn off apps that start with Windows, so there is less to boost next time." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Open Windows Settings" Tag="StartupApps" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Open startup apps"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Device Optimise" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="All Windows gaming settings in one list, including advanced ones." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Choose..." Tag="DeviceOptimise" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Choose Device Optimise settings"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Undo Windows settings" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Puts back everything changed by Game Ready fixes and Device Optimise." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="RevertButton" Grid.Column="1" Content="Undo..." Tag="Revert" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Undo Windows settings"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource MbCardStyle}" Padding="20,16">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="App" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Theme" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Dark or light." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="ThemeButton" Grid.Column="1" Content="Light theme" Tag="Theme" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Switch theme"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Updates" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Checked at most once a day." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="UpdateButton" Grid.Column="1" Content="Check now" Tag="Updates" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Check for updates"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Diagnostics" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Puts logs and system details in one zip on your desktop." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Collect" Tag="Diagnostics" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Collect diagnostics"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Logs" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="What each boost did." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Open folder" Tag="Logs" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Open logs folder"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="GitHub" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Source code, releases and help." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Open" Tag="GitHub" Click="Command_Click" VerticalAlignment="Center" AutomationProperties.Name="Open GitHub page"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

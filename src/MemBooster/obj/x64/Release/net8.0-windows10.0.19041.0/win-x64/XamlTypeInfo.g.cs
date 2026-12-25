@@ -226,55 +226,65 @@ namespace MemBooster.MemBooster_XamlTypeInfo
         
         private void InitTypeTables()
         {
-            _typeNameTable = new string[23];
+            _typeNameTable = new string[28];
             _typeNameTable[0] = "Microsoft.UI.Xaml.Controls.XamlControlsResources";
             _typeNameTable[1] = "Microsoft.UI.Xaml.ResourceDictionary";
             _typeNameTable[2] = "Object";
             _typeNameTable[3] = "Boolean";
-            _typeNameTable[4] = "MemBooster.Converters.BoolToVisibilityConverter";
-            _typeNameTable[5] = "MemBooster.Converters.BoolToOpacityConverter";
-            _typeNameTable[6] = "Microsoft.UI.Xaml.Controls.ProgressBar";
-            _typeNameTable[7] = "Microsoft.UI.Xaml.Controls.Primitives.RangeBase";
-            _typeNameTable[8] = "Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings";
-            _typeNameTable[9] = "Microsoft.UI.Xaml.DependencyObject";
-            _typeNameTable[10] = "MemBooster.MainWindow";
-            _typeNameTable[11] = "Microsoft.UI.Xaml.Window";
-            _typeNameTable[12] = "System.Collections.ObjectModel.ObservableCollection`1<MemBooster.Models.ProcessGroup>";
-            _typeNameTable[13] = "System.Collections.ObjectModel.Collection`1<MemBooster.Models.ProcessGroup>";
-            _typeNameTable[14] = "MemBooster.Models.ProcessGroup";
-            _typeNameTable[15] = "String";
-            _typeNameTable[16] = "Int64";
-            _typeNameTable[17] = "Int32";
-            _typeNameTable[18] = "System.Collections.ObjectModel.ObservableCollection`1<MemBooster.Models.SelectedAppItem>";
-            _typeNameTable[19] = "System.Collections.ObjectModel.Collection`1<MemBooster.Models.SelectedAppItem>";
-            _typeNameTable[20] = "MemBooster.Models.SelectedAppItem";
-            _typeNameTable[21] = "Microsoft.UI.Xaml.Controls.TreeViewNode";
-            _typeNameTable[22] = "System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>";
+            _typeNameTable[4] = "Microsoft.UI.Xaml.Controls.RadioButton";
+            _typeNameTable[5] = "Microsoft.UI.Xaml.Controls.ProgressBar";
+            _typeNameTable[6] = "Microsoft.UI.Xaml.Controls.Primitives.RangeBase";
+            _typeNameTable[7] = "Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings";
+            _typeNameTable[8] = "Microsoft.UI.Xaml.DependencyObject";
+            _typeNameTable[9] = "Microsoft.UI.Xaml.Controls.DropDownButton";
+            _typeNameTable[10] = "Microsoft.UI.Xaml.Controls.Button";
+            _typeNameTable[11] = "Microsoft.UI.Xaml.Controls.ContentControl";
+            _typeNameTable[12] = "MemBooster.MainWindow";
+            _typeNameTable[13] = "Microsoft.UI.Xaml.Window";
+            _typeNameTable[14] = "System.Collections.ObjectModel.ObservableCollection`1<MemBooster.Models.ProcessGroup>";
+            _typeNameTable[15] = "System.Collections.ObjectModel.Collection`1<MemBooster.Models.ProcessGroup>";
+            _typeNameTable[16] = "MemBooster.Models.ProcessGroup";
+            _typeNameTable[17] = "String";
+            _typeNameTable[18] = "Int64";
+            _typeNameTable[19] = "Int32";
+            _typeNameTable[20] = "Double";
+            _typeNameTable[21] = "MemBooster.Views.GameReadyView";
+            _typeNameTable[22] = "Microsoft.UI.Xaml.Controls.UserControl";
+            _typeNameTable[23] = "MemBooster.Views.GamesView";
+            _typeNameTable[24] = "MemBooster.Views.ResultsView";
+            _typeNameTable[25] = "MemBooster.Views.SettingsView";
+            _typeNameTable[26] = "Microsoft.UI.Xaml.Controls.TreeViewNode";
+            _typeNameTable[27] = "System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>";
 
-            _typeTable = new global::System.Type[23];
+            _typeTable = new global::System.Type[28];
             _typeTable[0] = typeof(global::Microsoft.UI.Xaml.Controls.XamlControlsResources);
             _typeTable[1] = typeof(global::Microsoft.UI.Xaml.ResourceDictionary);
             _typeTable[2] = typeof(global::System.Object);
             _typeTable[3] = typeof(global::System.Boolean);
-            _typeTable[4] = typeof(global::MemBooster.Converters.BoolToVisibilityConverter);
-            _typeTable[5] = typeof(global::MemBooster.Converters.BoolToOpacityConverter);
-            _typeTable[6] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar);
-            _typeTable[7] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.RangeBase);
-            _typeTable[8] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings);
-            _typeTable[9] = typeof(global::Microsoft.UI.Xaml.DependencyObject);
-            _typeTable[10] = typeof(global::MemBooster.MainWindow);
-            _typeTable[11] = typeof(global::Microsoft.UI.Xaml.Window);
-            _typeTable[12] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.ProcessGroup>);
-            _typeTable[13] = typeof(global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.ProcessGroup>);
-            _typeTable[14] = typeof(global::MemBooster.Models.ProcessGroup);
-            _typeTable[15] = typeof(global::System.String);
-            _typeTable[16] = typeof(global::System.Int64);
-            _typeTable[17] = typeof(global::System.Int32);
-            _typeTable[18] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.SelectedAppItem>);
-            _typeTable[19] = typeof(global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.SelectedAppItem>);
-            _typeTable[20] = typeof(global::MemBooster.Models.SelectedAppItem);
-            _typeTable[21] = typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode);
-            _typeTable[22] = typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>);
+            _typeTable[4] = typeof(global::Microsoft.UI.Xaml.Controls.RadioButton);
+            _typeTable[5] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar);
+            _typeTable[6] = typeof(global::Microsoft.UI.Xaml.Controls.Primitives.RangeBase);
+            _typeTable[7] = typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings);
+            _typeTable[8] = typeof(global::Microsoft.UI.Xaml.DependencyObject);
+            _typeTable[9] = typeof(global::Microsoft.UI.Xaml.Controls.DropDownButton);
+            _typeTable[10] = typeof(global::Microsoft.UI.Xaml.Controls.Button);
+            _typeTable[11] = typeof(global::Microsoft.UI.Xaml.Controls.ContentControl);
+            _typeTable[12] = typeof(global::MemBooster.MainWindow);
+            _typeTable[13] = typeof(global::Microsoft.UI.Xaml.Window);
+            _typeTable[14] = typeof(global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.ProcessGroup>);
+            _typeTable[15] = typeof(global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.ProcessGroup>);
+            _typeTable[16] = typeof(global::MemBooster.Models.ProcessGroup);
+            _typeTable[17] = typeof(global::System.String);
+            _typeTable[18] = typeof(global::System.Int64);
+            _typeTable[19] = typeof(global::System.Int32);
+            _typeTable[20] = typeof(global::System.Double);
+            _typeTable[21] = typeof(global::MemBooster.Views.GameReadyView);
+            _typeTable[22] = typeof(global::Microsoft.UI.Xaml.Controls.UserControl);
+            _typeTable[23] = typeof(global::MemBooster.Views.GamesView);
+            _typeTable[24] = typeof(global::MemBooster.Views.ResultsView);
+            _typeTable[25] = typeof(global::MemBooster.Views.SettingsView);
+            _typeTable[26] = typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode);
+            _typeTable[27] = typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>);
         }
 
         private int LookupTypeIndexByName(string typeName)
@@ -310,31 +320,30 @@ namespace MemBooster.MemBooster_XamlTypeInfo
         }
 
         private object Activate_0_XamlControlsResources() { return new global::Microsoft.UI.Xaml.Controls.XamlControlsResources(); }
-        private object Activate_4_BoolToVisibilityConverter() { return new global::MemBooster.Converters.BoolToVisibilityConverter(); }
-        private object Activate_5_BoolToOpacityConverter() { return new global::MemBooster.Converters.BoolToOpacityConverter(); }
-        private object Activate_6_ProgressBar() { return new global::Microsoft.UI.Xaml.Controls.ProgressBar(); }
-        private object Activate_10_MainWindow() { return new global::MemBooster.MainWindow(); }
-        private object Activate_12_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.ProcessGroup>(); }
-        private object Activate_13_Collection() { return new global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.ProcessGroup>(); }
-        private object Activate_14_ProcessGroup() { return new global::MemBooster.Models.ProcessGroup(); }
-        private object Activate_18_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.SelectedAppItem>(); }
-        private object Activate_19_Collection() { return new global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.SelectedAppItem>(); }
-        private object Activate_20_SelectedAppItem() { return new global::MemBooster.Models.SelectedAppItem(); }
-        private object Activate_21_TreeViewNode() { return new global::Microsoft.UI.Xaml.Controls.TreeViewNode(); }
+        private object Activate_5_ProgressBar() { return new global::Microsoft.UI.Xaml.Controls.ProgressBar(); }
+        private object Activate_9_DropDownButton() { return new global::Microsoft.UI.Xaml.Controls.DropDownButton(); }
+        private object Activate_12_MainWindow() { return new global::MemBooster.MainWindow(); }
+        private object Activate_14_ObservableCollection() { return new global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.ProcessGroup>(); }
+        private object Activate_15_Collection() { return new global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.ProcessGroup>(); }
+        private object Activate_21_GameReadyView() { return new global::MemBooster.Views.GameReadyView(); }
+        private object Activate_23_GamesView() { return new global::MemBooster.Views.GamesView(); }
+        private object Activate_24_ResultsView() { return new global::MemBooster.Views.ResultsView(); }
+        private object Activate_25_SettingsView() { return new global::MemBooster.Views.SettingsView(); }
+        private object Activate_26_TreeViewNode() { return new global::Microsoft.UI.Xaml.Controls.TreeViewNode(); }
         private void StaticInitializer_0_XamlControlsResources() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.XamlControlsResources).TypeHandle);
-        private void StaticInitializer_4_BoolToVisibilityConverter() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Converters.BoolToVisibilityConverter).TypeHandle);
-        private void StaticInitializer_5_BoolToOpacityConverter() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Converters.BoolToOpacityConverter).TypeHandle);
-        private void StaticInitializer_6_ProgressBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar).TypeHandle);
-        private void StaticInitializer_8_ProgressBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings).TypeHandle);
-        private void StaticInitializer_10_MainWindow() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.MainWindow).TypeHandle);
-        private void StaticInitializer_12_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.ProcessGroup>).TypeHandle);
-        private void StaticInitializer_13_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.ProcessGroup>).TypeHandle);
-        private void StaticInitializer_14_ProcessGroup() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Models.ProcessGroup).TypeHandle);
-        private void StaticInitializer_18_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.SelectedAppItem>).TypeHandle);
-        private void StaticInitializer_19_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.SelectedAppItem>).TypeHandle);
-        private void StaticInitializer_20_SelectedAppItem() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Models.SelectedAppItem).TypeHandle);
-        private void StaticInitializer_21_TreeViewNode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode).TypeHandle);
-        private void StaticInitializer_22_IList() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>).TypeHandle);
+        private void StaticInitializer_5_ProgressBar() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBar).TypeHandle);
+        private void StaticInitializer_7_ProgressBarTemplateSettings() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings).TypeHandle);
+        private void StaticInitializer_9_DropDownButton() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.DropDownButton).TypeHandle);
+        private void StaticInitializer_12_MainWindow() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.MainWindow).TypeHandle);
+        private void StaticInitializer_14_ObservableCollection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.ObservableCollection<global::MemBooster.Models.ProcessGroup>).TypeHandle);
+        private void StaticInitializer_15_Collection() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.ObjectModel.Collection<global::MemBooster.Models.ProcessGroup>).TypeHandle);
+        private void StaticInitializer_16_ProcessGroup() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Models.ProcessGroup).TypeHandle);
+        private void StaticInitializer_21_GameReadyView() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Views.GameReadyView).TypeHandle);
+        private void StaticInitializer_23_GamesView() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Views.GamesView).TypeHandle);
+        private void StaticInitializer_24_ResultsView() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Views.ResultsView).TypeHandle);
+        private void StaticInitializer_25_SettingsView() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::MemBooster.Views.SettingsView).TypeHandle);
+        private void StaticInitializer_26_TreeViewNode() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::Microsoft.UI.Xaml.Controls.TreeViewNode).TypeHandle);
+        private void StaticInitializer_27_IList() => global::System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(global::System.Collections.Generic.IList<global::Microsoft.UI.Xaml.Controls.TreeViewNode>).TypeHandle);
         private void MapAdd_0_XamlControlsResources(object instance, object key, object item)
         {
             var collection = (global::System.Collections.Generic.IDictionary<global::System.Object, global::System.Object>)instance;
@@ -342,31 +351,19 @@ namespace MemBooster.MemBooster_XamlTypeInfo
             var newItem = (global::System.Object)item;
             collection.Add(newKey, newItem);
         }
-        private void VectorAdd_12_ObservableCollection(object instance, object item)
+        private void VectorAdd_14_ObservableCollection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::MemBooster.Models.ProcessGroup>)instance;
             var newItem = (global::MemBooster.Models.ProcessGroup)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_13_Collection(object instance, object item)
+        private void VectorAdd_15_Collection(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::MemBooster.Models.ProcessGroup>)instance;
             var newItem = (global::MemBooster.Models.ProcessGroup)item;
             collection.Add(newItem);
         }
-        private void VectorAdd_18_ObservableCollection(object instance, object item)
-        {
-            var collection = (global::System.Collections.Generic.ICollection<global::MemBooster.Models.SelectedAppItem>)instance;
-            var newItem = (global::MemBooster.Models.SelectedAppItem)item;
-            collection.Add(newItem);
-        }
-        private void VectorAdd_19_Collection(object instance, object item)
-        {
-            var collection = (global::System.Collections.Generic.ICollection<global::MemBooster.Models.SelectedAppItem>)instance;
-            var newItem = (global::MemBooster.Models.SelectedAppItem)item;
-            collection.Add(newItem);
-        }
-        private void VectorAdd_22_IList(object instance, object item)
+        private void VectorAdd_27_IList(object instance, object item)
         {
             var collection = (global::System.Collections.Generic.ICollection<global::Microsoft.UI.Xaml.Controls.TreeViewNode>)instance;
             var newItem = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)item;
@@ -404,26 +401,14 @@ namespace MemBooster.MemBooster_XamlTypeInfo
                 xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 4:   //  MemBooster.Converters.BoolToVisibilityConverter
-                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_4_BoolToVisibilityConverter;
-                userType.StaticInitializer = StaticInitializer_4_BoolToVisibilityConverter;
-                userType.SetIsLocalType();
-                xamlType = userType;
+            case 4:   //  Microsoft.UI.Xaml.Controls.RadioButton
+                xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 5:   //  MemBooster.Converters.BoolToOpacityConverter
-                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_5_BoolToOpacityConverter;
-                userType.StaticInitializer = StaticInitializer_5_BoolToOpacityConverter;
-                userType.SetIsLocalType();
-                xamlType = userType;
-                break;
-
-            case 6:   //  Microsoft.UI.Xaml.Controls.ProgressBar
+            case 5:   //  Microsoft.UI.Xaml.Controls.ProgressBar
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Primitives.RangeBase"));
-                userType.Activator = Activate_6_ProgressBar;
-                userType.StaticInitializer = StaticInitializer_6_ProgressBar;
+                userType.Activator = Activate_5_ProgressBar;
+                userType.StaticInitializer = StaticInitializer_5_ProgressBar;
                 userType.AddMemberName("IsIndeterminate");
                 userType.AddMemberName("ShowError");
                 userType.AddMemberName("ShowPaused");
@@ -431,113 +416,148 @@ namespace MemBooster.MemBooster_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 7:   //  Microsoft.UI.Xaml.Controls.Primitives.RangeBase
+            case 6:   //  Microsoft.UI.Xaml.Controls.Primitives.RangeBase
                 xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 8:   //  Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings
+            case 7:   //  Microsoft.UI.Xaml.Controls.ProgressBarTemplateSettings
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.StaticInitializer = StaticInitializer_8_ProgressBarTemplateSettings;
+                userType.StaticInitializer = StaticInitializer_7_ProgressBarTemplateSettings;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 9:   //  Microsoft.UI.Xaml.DependencyObject
+            case 8:   //  Microsoft.UI.Xaml.DependencyObject
                 xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 10:   //  MemBooster.MainWindow
+            case 9:   //  Microsoft.UI.Xaml.Controls.DropDownButton
+                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.Button"));
+                userType.Activator = Activate_9_DropDownButton;
+                userType.StaticInitializer = StaticInitializer_9_DropDownButton;
+                xamlType = userType;
+                break;
+
+            case 10:   //  Microsoft.UI.Xaml.Controls.Button
+                xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
+                break;
+
+            case 11:   //  Microsoft.UI.Xaml.Controls.ContentControl
+                xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
+                break;
+
+            case 12:   //  MemBooster.MainWindow
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Window"));
-                userType.Activator = Activate_10_MainWindow;
-                userType.StaticInitializer = StaticInitializer_10_MainWindow;
+                userType.Activator = Activate_12_MainWindow;
+                userType.StaticInitializer = StaticInitializer_12_MainWindow;
                 userType.AddMemberName("ProcessGroups");
-                userType.AddMemberName("SelectedApps");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 11:   //  Microsoft.UI.Xaml.Window
+            case 13:   //  Microsoft.UI.Xaml.Window
                 xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 12:   //  System.Collections.ObjectModel.ObservableCollection`1<MemBooster.Models.ProcessGroup>
+            case 14:   //  System.Collections.ObjectModel.ObservableCollection`1<MemBooster.Models.ProcessGroup>
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<MemBooster.Models.ProcessGroup>"));
-                userType.StaticInitializer = StaticInitializer_12_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_12_ObservableCollection;
+                userType.StaticInitializer = StaticInitializer_14_ObservableCollection;
+                userType.CollectionAdd = VectorAdd_14_ObservableCollection;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
 
-            case 13:   //  System.Collections.ObjectModel.Collection`1<MemBooster.Models.ProcessGroup>
+            case 15:   //  System.Collections.ObjectModel.Collection`1<MemBooster.Models.ProcessGroup>
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_13_Collection;
-                userType.StaticInitializer = StaticInitializer_13_Collection;
-                userType.CollectionAdd = VectorAdd_13_Collection;
+                userType.Activator = Activate_15_Collection;
+                userType.StaticInitializer = StaticInitializer_15_Collection;
+                userType.CollectionAdd = VectorAdd_15_Collection;
                 xamlType = userType;
                 break;
 
-            case 14:   //  MemBooster.Models.ProcessGroup
+            case 16:   //  MemBooster.Models.ProcessGroup
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_14_ProcessGroup;
-                userType.StaticInitializer = StaticInitializer_14_ProcessGroup;
+                userType.StaticInitializer = StaticInitializer_16_ProcessGroup;
                 userType.AddMemberName("ExeName");
                 userType.AddMemberName("DisplayName");
                 userType.AddMemberName("Publisher");
-                userType.AddMemberName("WorkingSetBytes");
+                userType.AddMemberName("MemoryBytes");
                 userType.AddMemberName("InstanceCount");
+                userType.AddMemberName("ActivityText");
                 userType.AddMemberName("IsSelected");
                 userType.AddMemberName("CanSelect");
                 userType.AddMemberName("RiskLabel");
                 userType.AddMemberName("RiskDescription");
                 userType.AddMemberName("MemoryText");
+                userType.AddMemberName("FileText");
+                userType.AddMemberName("CheckOpacity");
+                userType.AddMemberName("SelectionOpacity");
+                userType.AddMemberName("RowOpacity");
+                userType.AddMemberName("AccessibleName");
                 userType.AddMemberName("Respawns");
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 15:   //  String
+            case 17:   //  String
                 xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 16:   //  Int64
+            case 18:   //  Int64
                 xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 17:   //  Int32
+            case 19:   //  Int32
                 xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 18:   //  System.Collections.ObjectModel.ObservableCollection`1<MemBooster.Models.SelectedAppItem>
-                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("System.Collections.ObjectModel.Collection`1<MemBooster.Models.SelectedAppItem>"));
-                userType.StaticInitializer = StaticInitializer_18_ObservableCollection;
-                userType.CollectionAdd = VectorAdd_18_ObservableCollection;
-                userType.SetIsReturnTypeStub();
-                xamlType = userType;
+            case 20:   //  Double
+                xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
                 break;
 
-            case 19:   //  System.Collections.ObjectModel.Collection`1<MemBooster.Models.SelectedAppItem>
-                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_19_Collection;
-                userType.StaticInitializer = StaticInitializer_19_Collection;
-                userType.CollectionAdd = VectorAdd_19_Collection;
-                xamlType = userType;
-                break;
-
-            case 20:   //  MemBooster.Models.SelectedAppItem
-                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Object"));
-                userType.Activator = Activate_20_SelectedAppItem;
-                userType.StaticInitializer = StaticInitializer_20_SelectedAppItem;
-                userType.AddMemberName("DisplayName");
-                userType.AddMemberName("ExeName");
-                userType.AddMemberName("Subtitle");
+            case 21:   //  MemBooster.Views.GameReadyView
+                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.UserControl"));
+                userType.Activator = Activate_21_GameReadyView;
+                userType.StaticInitializer = StaticInitializer_21_GameReadyView;
                 userType.SetIsLocalType();
                 xamlType = userType;
                 break;
 
-            case 21:   //  Microsoft.UI.Xaml.Controls.TreeViewNode
+            case 22:   //  Microsoft.UI.Xaml.Controls.UserControl
+                xamlType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlSystemBaseType(typeName, type);
+                break;
+
+            case 23:   //  MemBooster.Views.GamesView
+                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.UserControl"));
+                userType.Activator = Activate_23_GamesView;
+                userType.StaticInitializer = StaticInitializer_23_GamesView;
+                userType.SetIsLocalType();
+                xamlType = userType;
+                break;
+
+            case 24:   //  MemBooster.Views.ResultsView
+                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.UserControl"));
+                userType.Activator = Activate_24_ResultsView;
+                userType.StaticInitializer = StaticInitializer_24_ResultsView;
+                userType.SetIsLocalType();
+                xamlType = userType;
+                break;
+
+            case 25:   //  MemBooster.Views.SettingsView
+                userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.Controls.UserControl"));
+                userType.Activator = Activate_25_SettingsView;
+                userType.StaticInitializer = StaticInitializer_25_SettingsView;
+                userType.AddMemberName("ConfirmBoost");
+                userType.AddMemberName("SmartClose");
+                userType.AddMemberName("FastBoost");
+                userType.SetIsLocalType();
+                xamlType = userType;
+                break;
+
+            case 26:   //  Microsoft.UI.Xaml.Controls.TreeViewNode
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, GetXamlTypeByName("Microsoft.UI.Xaml.DependencyObject"));
-                userType.Activator = Activate_21_TreeViewNode;
-                userType.StaticInitializer = StaticInitializer_21_TreeViewNode;
+                userType.Activator = Activate_26_TreeViewNode;
+                userType.StaticInitializer = StaticInitializer_26_TreeViewNode;
                 userType.AddMemberName("Children");
                 userType.AddMemberName("Content");
                 userType.AddMemberName("Depth");
@@ -549,10 +569,10 @@ namespace MemBooster.MemBooster_XamlTypeInfo
                 xamlType = userType;
                 break;
 
-            case 22:   //  System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>
+            case 27:   //  System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>
                 userType = new global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType(this, typeName, type, null);
-                userType.StaticInitializer = StaticInitializer_22_IList;
-                userType.CollectionAdd = VectorAdd_22_IList;
+                userType.StaticInitializer = StaticInitializer_27_IList;
+                userType.CollectionAdd = VectorAdd_27_IList;
                 userType.SetIsReturnTypeStub();
                 xamlType = userType;
                 break;
@@ -670,11 +690,6 @@ namespace MemBooster.MemBooster_XamlTypeInfo
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             return that.ExeName;
         }
-        private void set_6_ProcessGroup_ExeName(object instance, object Value)
-        {
-            var that = (global::MemBooster.Models.ProcessGroup)instance;
-            that.ExeName = (global::System.String)Value;
-        }
         private object get_7_ProcessGroup_DisplayName(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
@@ -695,15 +710,15 @@ namespace MemBooster.MemBooster_XamlTypeInfo
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             that.Publisher = (global::System.String)Value;
         }
-        private object get_9_ProcessGroup_WorkingSetBytes(object instance)
+        private object get_9_ProcessGroup_MemoryBytes(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
-            return that.WorkingSetBytes;
+            return that.MemoryBytes;
         }
-        private void set_9_ProcessGroup_WorkingSetBytes(object instance, object Value)
+        private void set_9_ProcessGroup_MemoryBytes(object instance, object Value)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
-            that.WorkingSetBytes = (global::System.Int64)Value;
+            that.MemoryBytes = (global::System.Int64)Value;
         }
         private object get_10_ProcessGroup_InstanceCount(object instance)
         {
@@ -715,137 +730,152 @@ namespace MemBooster.MemBooster_XamlTypeInfo
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             that.InstanceCount = (global::System.Int32)Value;
         }
-        private object get_11_ProcessGroup_IsSelected(object instance)
+        private object get_11_ProcessGroup_ActivityText(object instance)
+        {
+            var that = (global::MemBooster.Models.ProcessGroup)instance;
+            return that.ActivityText;
+        }
+        private void set_11_ProcessGroup_ActivityText(object instance, object Value)
+        {
+            var that = (global::MemBooster.Models.ProcessGroup)instance;
+            that.ActivityText = (global::System.String)Value;
+        }
+        private object get_12_ProcessGroup_IsSelected(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             return that.IsSelected;
         }
-        private void set_11_ProcessGroup_IsSelected(object instance, object Value)
+        private void set_12_ProcessGroup_IsSelected(object instance, object Value)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             that.IsSelected = (global::System.Boolean)Value;
         }
-        private object get_12_ProcessGroup_CanSelect(object instance)
+        private object get_13_ProcessGroup_CanSelect(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             return that.CanSelect;
         }
-        private void set_12_ProcessGroup_CanSelect(object instance, object Value)
+        private void set_13_ProcessGroup_CanSelect(object instance, object Value)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             that.CanSelect = (global::System.Boolean)Value;
         }
-        private object get_13_ProcessGroup_RiskLabel(object instance)
+        private object get_14_ProcessGroup_RiskLabel(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             return that.RiskLabel;
         }
-        private void set_13_ProcessGroup_RiskLabel(object instance, object Value)
+        private void set_14_ProcessGroup_RiskLabel(object instance, object Value)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             that.RiskLabel = (global::System.String)Value;
         }
-        private object get_14_ProcessGroup_RiskDescription(object instance)
+        private object get_15_ProcessGroup_RiskDescription(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             return that.RiskDescription;
         }
-        private void set_14_ProcessGroup_RiskDescription(object instance, object Value)
+        private void set_15_ProcessGroup_RiskDescription(object instance, object Value)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             that.RiskDescription = (global::System.String)Value;
         }
-        private object get_15_ProcessGroup_MemoryText(object instance)
+        private object get_16_ProcessGroup_MemoryText(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             return that.MemoryText;
         }
-        private object get_16_ProcessGroup_Respawns(object instance)
+        private object get_17_ProcessGroup_FileText(object instance)
+        {
+            var that = (global::MemBooster.Models.ProcessGroup)instance;
+            return that.FileText;
+        }
+        private object get_18_ProcessGroup_CheckOpacity(object instance)
+        {
+            var that = (global::MemBooster.Models.ProcessGroup)instance;
+            return that.CheckOpacity;
+        }
+        private object get_19_ProcessGroup_SelectionOpacity(object instance)
+        {
+            var that = (global::MemBooster.Models.ProcessGroup)instance;
+            return that.SelectionOpacity;
+        }
+        private object get_20_ProcessGroup_RowOpacity(object instance)
+        {
+            var that = (global::MemBooster.Models.ProcessGroup)instance;
+            return that.RowOpacity;
+        }
+        private object get_21_ProcessGroup_AccessibleName(object instance)
+        {
+            var that = (global::MemBooster.Models.ProcessGroup)instance;
+            return that.AccessibleName;
+        }
+        private object get_22_ProcessGroup_Respawns(object instance)
         {
             var that = (global::MemBooster.Models.ProcessGroup)instance;
             return that.Respawns;
         }
-        private object get_17_MainWindow_SelectedApps(object instance)
+        private object get_23_SettingsView_ConfirmBoost(object instance)
         {
-            var that = (global::MemBooster.MainWindow)instance;
-            return that.SelectedApps;
+            var that = (global::MemBooster.Views.SettingsView)instance;
+            return that.ConfirmBoost;
         }
-        private object get_18_SelectedAppItem_DisplayName(object instance)
+        private object get_24_SettingsView_SmartClose(object instance)
         {
-            var that = (global::MemBooster.Models.SelectedAppItem)instance;
-            return that.DisplayName;
+            var that = (global::MemBooster.Views.SettingsView)instance;
+            return that.SmartClose;
         }
-        private void set_18_SelectedAppItem_DisplayName(object instance, object Value)
+        private object get_25_SettingsView_FastBoost(object instance)
         {
-            var that = (global::MemBooster.Models.SelectedAppItem)instance;
-            that.DisplayName = (global::System.String)Value;
+            var that = (global::MemBooster.Views.SettingsView)instance;
+            return that.FastBoost;
         }
-        private object get_19_SelectedAppItem_ExeName(object instance)
-        {
-            var that = (global::MemBooster.Models.SelectedAppItem)instance;
-            return that.ExeName;
-        }
-        private void set_19_SelectedAppItem_ExeName(object instance, object Value)
-        {
-            var that = (global::MemBooster.Models.SelectedAppItem)instance;
-            that.ExeName = (global::System.String)Value;
-        }
-        private object get_20_SelectedAppItem_Subtitle(object instance)
-        {
-            var that = (global::MemBooster.Models.SelectedAppItem)instance;
-            return that.Subtitle;
-        }
-        private void set_20_SelectedAppItem_Subtitle(object instance, object Value)
-        {
-            var that = (global::MemBooster.Models.SelectedAppItem)instance;
-            that.Subtitle = (global::System.String)Value;
-        }
-        private object get_21_TreeViewNode_Children(object instance)
+        private object get_26_TreeViewNode_Children(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Children;
         }
-        private object get_22_TreeViewNode_Content(object instance)
+        private object get_27_TreeViewNode_Content(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Content;
         }
-        private void set_22_TreeViewNode_Content(object instance, object Value)
+        private void set_27_TreeViewNode_Content(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             that.Content = (global::System.Object)Value;
         }
-        private object get_23_TreeViewNode_Depth(object instance)
+        private object get_28_TreeViewNode_Depth(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Depth;
         }
-        private object get_24_TreeViewNode_HasChildren(object instance)
+        private object get_29_TreeViewNode_HasChildren(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.HasChildren;
         }
-        private object get_25_TreeViewNode_HasUnrealizedChildren(object instance)
+        private object get_30_TreeViewNode_HasUnrealizedChildren(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.HasUnrealizedChildren;
         }
-        private void set_25_TreeViewNode_HasUnrealizedChildren(object instance, object Value)
+        private void set_30_TreeViewNode_HasUnrealizedChildren(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             that.HasUnrealizedChildren = (global::System.Boolean)Value;
         }
-        private object get_26_TreeViewNode_IsExpanded(object instance)
+        private object get_31_TreeViewNode_IsExpanded(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.IsExpanded;
         }
-        private void set_26_TreeViewNode_IsExpanded(object instance, object Value)
+        private void set_31_TreeViewNode_IsExpanded(object instance, object Value)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             that.IsExpanded = (global::System.Boolean)Value;
         }
-        private object get_27_TreeViewNode_Parent(object instance)
+        private object get_32_TreeViewNode_Parent(object instance)
         {
             var that = (global::Microsoft.UI.Xaml.Controls.TreeViewNode)instance;
             return that.Parent;
@@ -902,7 +932,7 @@ namespace MemBooster.MemBooster_XamlTypeInfo
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "ExeName", "String");
                 xamlMember.Getter = get_6_ProcessGroup_ExeName;
-                xamlMember.Setter = set_6_ProcessGroup_ExeName;
+                xamlMember.SetIsReadOnly();
                 break;
             case "MemBooster.Models.ProcessGroup.DisplayName":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
@@ -916,11 +946,11 @@ namespace MemBooster.MemBooster_XamlTypeInfo
                 xamlMember.Getter = get_8_ProcessGroup_Publisher;
                 xamlMember.Setter = set_8_ProcessGroup_Publisher;
                 break;
-            case "MemBooster.Models.ProcessGroup.WorkingSetBytes":
+            case "MemBooster.Models.ProcessGroup.MemoryBytes":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
-                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "WorkingSetBytes", "Int64");
-                xamlMember.Getter = get_9_ProcessGroup_WorkingSetBytes;
-                xamlMember.Setter = set_9_ProcessGroup_WorkingSetBytes;
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "MemoryBytes", "Int64");
+                xamlMember.Getter = get_9_ProcessGroup_MemoryBytes;
+                xamlMember.Setter = set_9_ProcessGroup_MemoryBytes;
                 break;
             case "MemBooster.Models.ProcessGroup.InstanceCount":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
@@ -928,110 +958,140 @@ namespace MemBooster.MemBooster_XamlTypeInfo
                 xamlMember.Getter = get_10_ProcessGroup_InstanceCount;
                 xamlMember.Setter = set_10_ProcessGroup_InstanceCount;
                 break;
+            case "MemBooster.Models.ProcessGroup.ActivityText":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "ActivityText", "String");
+                xamlMember.Getter = get_11_ProcessGroup_ActivityText;
+                xamlMember.Setter = set_11_ProcessGroup_ActivityText;
+                break;
             case "MemBooster.Models.ProcessGroup.IsSelected":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "IsSelected", "Boolean");
-                xamlMember.Getter = get_11_ProcessGroup_IsSelected;
-                xamlMember.Setter = set_11_ProcessGroup_IsSelected;
+                xamlMember.Getter = get_12_ProcessGroup_IsSelected;
+                xamlMember.Setter = set_12_ProcessGroup_IsSelected;
                 break;
             case "MemBooster.Models.ProcessGroup.CanSelect":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "CanSelect", "Boolean");
-                xamlMember.Getter = get_12_ProcessGroup_CanSelect;
-                xamlMember.Setter = set_12_ProcessGroup_CanSelect;
+                xamlMember.Getter = get_13_ProcessGroup_CanSelect;
+                xamlMember.Setter = set_13_ProcessGroup_CanSelect;
                 break;
             case "MemBooster.Models.ProcessGroup.RiskLabel":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "RiskLabel", "String");
-                xamlMember.Getter = get_13_ProcessGroup_RiskLabel;
-                xamlMember.Setter = set_13_ProcessGroup_RiskLabel;
+                xamlMember.Getter = get_14_ProcessGroup_RiskLabel;
+                xamlMember.Setter = set_14_ProcessGroup_RiskLabel;
                 break;
             case "MemBooster.Models.ProcessGroup.RiskDescription":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "RiskDescription", "String");
-                xamlMember.Getter = get_14_ProcessGroup_RiskDescription;
-                xamlMember.Setter = set_14_ProcessGroup_RiskDescription;
+                xamlMember.Getter = get_15_ProcessGroup_RiskDescription;
+                xamlMember.Setter = set_15_ProcessGroup_RiskDescription;
                 break;
             case "MemBooster.Models.ProcessGroup.MemoryText":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "MemoryText", "String");
-                xamlMember.Getter = get_15_ProcessGroup_MemoryText;
+                xamlMember.Getter = get_16_ProcessGroup_MemoryText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "MemBooster.Models.ProcessGroup.FileText":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "FileText", "String");
+                xamlMember.Getter = get_17_ProcessGroup_FileText;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "MemBooster.Models.ProcessGroup.CheckOpacity":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "CheckOpacity", "Double");
+                xamlMember.Getter = get_18_ProcessGroup_CheckOpacity;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "MemBooster.Models.ProcessGroup.SelectionOpacity":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "SelectionOpacity", "Double");
+                xamlMember.Getter = get_19_ProcessGroup_SelectionOpacity;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "MemBooster.Models.ProcessGroup.RowOpacity":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "RowOpacity", "Double");
+                xamlMember.Getter = get_20_ProcessGroup_RowOpacity;
+                xamlMember.SetIsReadOnly();
+                break;
+            case "MemBooster.Models.ProcessGroup.AccessibleName":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "AccessibleName", "String");
+                xamlMember.Getter = get_21_ProcessGroup_AccessibleName;
                 xamlMember.SetIsReadOnly();
                 break;
             case "MemBooster.Models.ProcessGroup.Respawns":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.ProcessGroup");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "Respawns", "Boolean");
-                xamlMember.Getter = get_16_ProcessGroup_Respawns;
+                xamlMember.Getter = get_22_ProcessGroup_Respawns;
                 xamlMember.SetIsReadOnly();
                 break;
-            case "MemBooster.MainWindow.SelectedApps":
-                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.MainWindow");
-                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "SelectedApps", "System.Collections.ObjectModel.ObservableCollection`1<MemBooster.Models.SelectedAppItem>");
-                xamlMember.Getter = get_17_MainWindow_SelectedApps;
+            case "MemBooster.Views.SettingsView.ConfirmBoost":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Views.SettingsView");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "ConfirmBoost", "Boolean");
+                xamlMember.Getter = get_23_SettingsView_ConfirmBoost;
                 xamlMember.SetIsReadOnly();
                 break;
-            case "MemBooster.Models.SelectedAppItem.DisplayName":
-                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.SelectedAppItem");
-                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "DisplayName", "String");
-                xamlMember.Getter = get_18_SelectedAppItem_DisplayName;
-                xamlMember.Setter = set_18_SelectedAppItem_DisplayName;
+            case "MemBooster.Views.SettingsView.SmartClose":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Views.SettingsView");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "SmartClose", "Boolean");
+                xamlMember.Getter = get_24_SettingsView_SmartClose;
+                xamlMember.SetIsReadOnly();
                 break;
-            case "MemBooster.Models.SelectedAppItem.ExeName":
-                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.SelectedAppItem");
-                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "ExeName", "String");
-                xamlMember.Getter = get_19_SelectedAppItem_ExeName;
-                xamlMember.Setter = set_19_SelectedAppItem_ExeName;
-                break;
-            case "MemBooster.Models.SelectedAppItem.Subtitle":
-                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Models.SelectedAppItem");
-                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "Subtitle", "String");
-                xamlMember.Getter = get_20_SelectedAppItem_Subtitle;
-                xamlMember.Setter = set_20_SelectedAppItem_Subtitle;
+            case "MemBooster.Views.SettingsView.FastBoost":
+                userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("MemBooster.Views.SettingsView");
+                xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "FastBoost", "Boolean");
+                xamlMember.Getter = get_25_SettingsView_FastBoost;
+                xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Children":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "Children", "System.Collections.Generic.IList`1<Microsoft.UI.Xaml.Controls.TreeViewNode>");
-                xamlMember.Getter = get_21_TreeViewNode_Children;
+                xamlMember.Getter = get_26_TreeViewNode_Children;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Content":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "Content", "Object");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_22_TreeViewNode_Content;
-                xamlMember.Setter = set_22_TreeViewNode_Content;
+                xamlMember.Getter = get_27_TreeViewNode_Content;
+                xamlMember.Setter = set_27_TreeViewNode_Content;
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Depth":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "Depth", "Int32");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_23_TreeViewNode_Depth;
+                xamlMember.Getter = get_28_TreeViewNode_Depth;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.HasChildren":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "HasChildren", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_24_TreeViewNode_HasChildren;
+                xamlMember.Getter = get_29_TreeViewNode_HasChildren;
                 xamlMember.SetIsReadOnly();
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.HasUnrealizedChildren":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "HasUnrealizedChildren", "Boolean");
-                xamlMember.Getter = get_25_TreeViewNode_HasUnrealizedChildren;
-                xamlMember.Setter = set_25_TreeViewNode_HasUnrealizedChildren;
+                xamlMember.Getter = get_30_TreeViewNode_HasUnrealizedChildren;
+                xamlMember.Setter = set_30_TreeViewNode_HasUnrealizedChildren;
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.IsExpanded":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "IsExpanded", "Boolean");
                 xamlMember.SetIsDependencyProperty();
-                xamlMember.Getter = get_26_TreeViewNode_IsExpanded;
-                xamlMember.Setter = set_26_TreeViewNode_IsExpanded;
+                xamlMember.Getter = get_31_TreeViewNode_IsExpanded;
+                xamlMember.Setter = set_31_TreeViewNode_IsExpanded;
                 break;
             case "Microsoft.UI.Xaml.Controls.TreeViewNode.Parent":
                 userType = (global::MemBooster.MemBooster_XamlTypeInfo.XamlUserType)GetXamlTypeByName("Microsoft.UI.Xaml.Controls.TreeViewNode");
                 xamlMember = new global::MemBooster.MemBooster_XamlTypeInfo.XamlMember(this, "Parent", "Microsoft.UI.Xaml.Controls.TreeViewNode");
-                xamlMember.Getter = get_27_TreeViewNode_Parent;
+                xamlMember.Getter = get_32_TreeViewNode_Parent;
                 xamlMember.SetIsReadOnly();
                 break;
             }

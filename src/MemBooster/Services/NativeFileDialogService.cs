@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace MemBooster.Services;
 
 /// <summary>
-/// Explorer-style Open/Save dialogs for XML profiles.
+/// Explorer-style Open/Save dialogs for XML profiles and for choosing a game.
 ///
 /// Uses the Win32 common dialog API (comdlg32 GetOpenFileNameW / GetSaveFileNameW)
 /// through plain P/Invoke. Earlier versions used [ComImport] IFileDialog, which relies
@@ -21,6 +21,8 @@ public static class NativeFileDialogService
     private const string Title = "Mem-Booster XML profile";
     private const string FilterName = "Mem-Booster XML profile (*.xml)";
     private const string FilterSpec = "*.xml";
+    private const string GameFilterName = "Games and shortcuts (*.exe, *.lnk, *.url)";
+    private const string GameFilterSpec = "*.exe;*.lnk;*.url";
     private const int FileBufferChars = 4096;
 
     private const int OFN_OVERWRITEPROMPT = 0x00000002;
@@ -29,6 +31,7 @@ public static class NativeFileDialogService
     private const int OFN_PATHMUSTEXIST = 0x00000800;
     private const int OFN_FILEMUSTEXIST = 0x00001000;
     private const int OFN_EXPLORER = 0x00080000;
+    private const int OFN_NODEREFERENCELINKS = 0x00100000; // return the shortcut itself, keeping its launch options
     private const int OFN_ENABLESIZING = 0x00800000;
 
     public static string? ShowOpenXmlProfileDialog(IntPtr ownerHandle)
@@ -51,13 +54,34 @@ public static class NativeFileDialogService
             save: true);
     }
 
-    private static string? ShowDialog(IntPtr ownerHandle, string title, string? defaultFileName, int flags, bool save)
+    public static string? ShowOpenGameDialog(IntPtr ownerHandle)
+    {
+        return ShowDialog(
+            ownerHandle,
+            "Choose a game or its shortcut",
+            defaultFileName: null,
+            OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY | OFN_NOCHANGEDIR | OFN_ENABLESIZING | OFN_NODEREFERENCELINKS,
+            save: false,
+            GameFilterName,
+            GameFilterSpec,
+            defaultExtension: "exe");
+    }
+
+    private static string? ShowDialog(
+        IntPtr ownerHandle,
+        string title,
+        string? defaultFileName,
+        int flags,
+        bool save,
+        string filterName = FilterName,
+        string filterSpec = FilterSpec,
+        string defaultExtension = "xml")
     {
         // Filter must be double-null terminated: "name\0spec\0\0".
         // StringToHGlobalUni appends one terminator; the trailing \0 here supplies the other.
-        var filterPtr = Marshal.StringToHGlobalUni(FilterName + "\0" + FilterSpec + "\0");
+        var filterPtr = Marshal.StringToHGlobalUni(filterName + "\0" + filterSpec + "\0");
         var titlePtr = Marshal.StringToHGlobalUni(title);
-        var defExtPtr = Marshal.StringToHGlobalUni("xml");
+        var defExtPtr = Marshal.StringToHGlobalUni(defaultExtension);
         var filePtr = Marshal.AllocHGlobal(FileBufferChars * sizeof(char));
 
         try

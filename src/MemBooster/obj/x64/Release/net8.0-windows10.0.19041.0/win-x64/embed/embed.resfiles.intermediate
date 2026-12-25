@@ -1,2 +1,6 @@
 App.xbf
 MainWindow.xbf
+Views\GameReadyView.xbf
+Views\GamesView.xbf
+Views\ResultsView.xbf
+Views\SettingsView.xbf

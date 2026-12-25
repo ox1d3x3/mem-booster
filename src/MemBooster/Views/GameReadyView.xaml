@@ -1,0 +1,55 @@
+<UserControl
+    x:Class="MemBooster.Views.GameReadyView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource MbCardStyle}" Padding="20,16">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText"
+                               Text="Checking this PC..."
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                    <TextBlock x:Name="SubtitleText"
+                               Text="Reading your screen, memory, power and Windows gaming settings."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button x:Name="UndoButton"
+                        Grid.Column="1"
+                        Content="Undo fixes"
+                        Click="UndoButton_Click"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed"
+                        ToolTipService.ToolTip="Puts every Windows setting Mem-Booster changed back to what it was"/>
+                <Button Grid.Column="2"
+                        Content="Check again"
+                        Click="CheckAgainButton_Click"
+                        VerticalAlignment="Center"/>
+                <Button x:Name="FixAllButton"
+                        Grid.Column="3"
+                        Style="{StaticResource MbPrimaryButtonStyle}"
+                        Click="FixAllButton_Click"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+
+        <!-- Rows are built in code for what was found on this PC. -->
+        <ScrollViewer Grid.Row="1">
+            <StackPanel x:Name="ChecksPanel" Spacing="6"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -422,6 +422,79 @@ public sealed class ProcessService
         return error == 0 ? -1 : error;
     }
 
+    /// <summary>
+    /// Works out which processes a boost closes: every running target plus what it started,
+    /// except anything <see cref="SafetyRules.IsKeptWhenParentCloses"/> says to leave alone
+    /// (and whatever that started in turn). Pure logic, so it can be tested.
+    /// </summary>
+    public static ProcessTreeSelection SelectProcessTrees(IReadOnlyList<NativeProcessEntry> processes, IReadOnlySet<string> targets)
+    {
+        var byPid = new Dictionary<int, NativeProcessEntry>(processes.Count);
+        var runningNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var pending = new Stack<int>();
+        foreach (var p in processes)
+        {
+            byPid.TryAdd(p.ProcessId, p);
+            if (p.ProcessId == 0 || string.IsNullOrEmpty(p.ExeName))
+            {
+                continue;
+            }
+
+            var name = SafetyRules.NormaliseProcessName(p.ExeName);
+            if (targets.Contains(name))
+            {
+                runningNames.Add(name);
+                pending.Push(p.ProcessId);
+            }
+        }
+
+        // Windows keeps a process's parent PID after the parent exits, and PIDs get reused.
+        // Only count a process as a child if it started after its current parent did,
+        // otherwise an unrelated app could be pulled into a target's tree and closed.
+        var children = new Dictionary<int, List<NativeProcessEntry>>();
+        foreach (var p in processes)
+        {
+            if (p.ProcessId == p.ParentProcessId
+                || !byPid.TryGetValue(p.ParentProcessId, out var parent)
+                || p.CreateTime < parent.CreateTime)
+            {
+                continue;
+            }
+
+            if (!children.TryGetValue(p.ParentProcessId, out var list))
+            {
+                children.Add(p.ParentProcessId, list = new List<NativeProcessEntry>());
+            }
+
+            list.Add(p);
+        }
+
+        var selected = new HashSet<int>();
+        var kept = new List<NativeProcessEntry>();
+        while (pending.Count > 0)
+        {
+            var pid = pending.Pop();
+            if (!selected.Add(pid) || !children.TryGetValue(pid, out var started))
+            {
+                continue;
+            }
+
+            foreach (var child in started)
+            {
+                if (!targets.Contains(SafetyRules.NormaliseProcessName(child.ExeName)) && SafetyRules.IsKeptWhenParentCloses(child.ExeName, byPid[pid].ExeName))
+                {
+                    kept.Add(child);
+                }
+                else
+                {
+                    pending.Push(child.ProcessId);
+                }
+            }
+        }
+
+        return new ProcessTreeSelection(selected, runningNames, byPid, kept);
+    }
+
     public BoostResult KillProcessTreesByExecutableNames(IReadOnlyCollection<string> executableNames, TerminationOptions? options = null, Action<string>? trace = null)
     {
         options ??= TerminationOptions.Default;
@@ -444,53 +517,13 @@ public sealed class ProcessService
         var nativeProcesses = NativeProcessSnapshot.GetProcesses();
         nativeSnapshotWatch.Stop();
         trace?.Invoke($"Native process snapshot count={nativeProcesses.Count}; elapsedMs={nativeSnapshotWatch.ElapsedMilliseconds}");
-        var runningTargetNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var rootPids = new HashSet<int>();
-        var byPid = new Dictionary<int, NativeProcessEntry>(nativeProcesses.Count);
-        foreach (var p in nativeProcesses)
+        var selection = SelectProcessTrees(nativeProcesses, targets);
+        var allPids = selection.ProcessIds;
+        var byPid = selection.ByPid;
+        trace?.Invoke($"Boost targets={targets.Count}; runningTargetNames={selection.RunningTargetNames.Count}; processes={allPids.Count}");
+        foreach (var p in selection.Kept)
         {
-            byPid.TryAdd(p.ProcessId, p);
-            if (p.ProcessId == 0 || string.IsNullOrEmpty(p.ExeName))
-            {
-                continue;
-            }
-
-            var name = SafetyRules.NormaliseProcessName(p.ExeName);
-            if (targets.Contains(name))
-            {
-                runningTargetNames.Add(name);
-                rootPids.Add(p.ProcessId);
-            }
-        }
-
-        // Windows keeps a process's parent PID after the parent exits, and PIDs get reused.
-        // Only count a process as a child if it started after its current parent did —
-        // otherwise an unrelated app could be pulled into a target's tree and closed.
-        var byParent = new Dictionary<int, List<NativeProcessEntry>>();
-        foreach (var p in nativeProcesses)
-        {
-            if (p.ProcessId == p.ParentProcessId
-                || !byPid.TryGetValue(p.ParentProcessId, out var parent)
-                || p.CreateTime < parent.CreateTime)
-            {
-                continue;
-            }
-
-            if (!byParent.TryGetValue(p.ParentProcessId, out var children))
-            {
-                children = new List<NativeProcessEntry>();
-                byParent.Add(p.ParentProcessId, children);
-            }
-
-            children.Add(p);
-        }
-
-        trace?.Invoke($"Boost targets={targets.Count}; runningTargetNames={runningTargetNames.Count}; rootPids={rootPids.Count}");
-
-        var allPids = new HashSet<int>();
-        foreach (var rootPid in rootPids)
-        {
-            AddTree(rootPid, byParent, allPids);
+            trace?.Invoke($"Boost kept: {p.ExeName} pid={p.ProcessId} (started by a selected app, not selected itself)");
         }
 
         var currentPid = Environment.ProcessId;
@@ -620,7 +653,7 @@ public sealed class ProcessService
             }
         });
 
-        var missing = targets.Count(name => !runningTargetNames.Contains(name));
+        var missing = targets.Count(name => !selection.RunningTargetNames.Contains(name));
         stopwatch.Stop();
         trace?.Invoke($"Boost kill complete killed={killed}; graceful={closedGracefully}; skipped={skipped}; failed={failed}; missing={missing}; elapsedMs={stopwatch.ElapsedMilliseconds}");
         return new BoostResult(killed, closedGracefully, skipped, failed, missing, messages.ToList())
@@ -655,24 +688,6 @@ public sealed class ProcessService
         catch
         {
             return false; // Exited (ProcessName throws once a process is gone).
-        }
-    }
-
-    private static void AddTree(int pid, Dictionary<int, List<NativeProcessEntry>> byParent, HashSet<int> results)
-    {
-        if (!results.Add(pid))
-        {
-            return;
-        }
-
-        if (!byParent.TryGetValue(pid, out var children))
-        {
-            return;
-        }
-
-        foreach (var child in children)
-        {
-            AddTree(child.ProcessId, byParent, results);
         }
     }
 
@@ -847,6 +862,13 @@ public sealed record TrimResult(int Trimmed, int Failed, long BytesBefore, long 
 
     public long BytesTrimmed => Math.Max(0, BytesBefore - BytesAfter);
 }
+
+/// <param name="Kept">Started by a target but left running, with everything below them.</param>
+public sealed record ProcessTreeSelection(
+    HashSet<int> ProcessIds,
+    HashSet<string> RunningTargetNames,
+    Dictionary<int, NativeProcessEntry> ByPid,
+    IReadOnlyList<NativeProcessEntry> Kept);
 
 public sealed record TerminationOptions(bool TryGracefulCloseFirst, int GracefulCloseTimeoutMs, int ForceKillTimeoutMs)
 {

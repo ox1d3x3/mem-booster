@@ -3,23 +3,30 @@ using System.Runtime.CompilerServices;
 
 namespace MemBooster.Models;
 
-public sealed class ProcessGroup : INotifyPropertyChanged
+public sealed partial class ProcessGroup : INotifyPropertyChanged
 {
     private string _displayName = string.Empty;
     private string _publisher = string.Empty;
     private long _memoryBytes;
     private int _instanceCount;
+    private string _activityText = string.Empty;
     private bool _isSelected;
     private bool _canSelect = true;
     private string _riskLabel = "Low";
     private string _riskDescription = string.Empty;
 
-    public string ExeName { get; set; }
+    public string ExeName { get; }
 
     public string DisplayName
     {
         get => _displayName;
-        set => SetField(ref _displayName, value);
+        set
+        {
+            if (SetField(ref _displayName, value))
+            {
+                OnPropertyChanged(nameof(AccessibleName));
+            }
+        }
     }
 
     public string Publisher
@@ -44,7 +51,20 @@ public sealed class ProcessGroup : INotifyPropertyChanged
     public int InstanceCount
     {
         get => _instanceCount;
-        set => SetField(ref _instanceCount, value);
+        set
+        {
+            if (SetField(ref _instanceCount, value))
+            {
+                OnPropertyChanged(nameof(FileText));
+            }
+        }
+    }
+
+    /// <summary>What the hog finder measured; empty before it ran or when the app is idle.</summary>
+    public string ActivityText
+    {
+        get => _activityText;
+        set => SetField(ref _activityText, value);
     }
 
     public bool IsSelected
@@ -57,7 +77,12 @@ public sealed class ProcessGroup : INotifyPropertyChanged
                 value = false;
             }
 
-            SetField(ref _isSelected, value);
+            if (SetField(ref _isSelected, value))
+            {
+                OnPropertyChanged(nameof(CheckOpacity));
+                OnPropertyChanged(nameof(SelectionOpacity));
+                OnPropertyChanged(nameof(AccessibleName));
+            }
         }
     }
 
@@ -66,9 +91,13 @@ public sealed class ProcessGroup : INotifyPropertyChanged
         get => _canSelect;
         set
         {
-            if (SetField(ref _canSelect, value) && !value && IsSelected)
+            if (SetField(ref _canSelect, value))
             {
-                IsSelected = false;
+                OnPropertyChanged(nameof(RowOpacity));
+                if (!value)
+                {
+                    IsSelected = false;
+                }
             }
         }
     }
@@ -87,10 +116,12 @@ public sealed class ProcessGroup : INotifyPropertyChanged
 
     public string MemoryText => FormatBytes(MemoryBytes);
 
-    public ProcessGroup()
-    {
-        ExeName = string.Empty;
-    }
+    // Ready-made values for the row's compiled bindings: no converters needed.
+    public string FileText => InstanceCount > 1 ? $"{ExeName}, {InstanceCount} running" : ExeName;
+    public double CheckOpacity => IsSelected ? 1d : 0d;
+    public double SelectionOpacity => IsSelected ? 0.12d : 0d;
+    public double RowOpacity => CanSelect ? 1d : 0.5d;
+    public string AccessibleName => IsSelected ? $"{DisplayName}, selected" : DisplayName;
 
     public ProcessGroup(string exeName)
     {

@@ -1,0 +1,90 @@
+# Builds Mem-Booster on real Windows for every push: tests, publish, then open the app to
+# prove it starts. Download the result from the run's page under "Artifacts".
+# Pushing a tag such as v0.11.0 also creates a draft release with the zip attached.
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        id: dotnet
+        with:
+          dotnet-version: 8.0.x
+
+      # The runner also has newer SDKs; build with the same .NET 8 SDK everywhere.
+      - name: Use the .NET 8 SDK
+        run: dotnet new globaljson --sdk-version ${{ steps.dotnet.outputs.dotnet-version }} --force
+
+      - name: Logic tests
+        run: dotnet run --project tests/MemBooster.Tests -c Release
+
+      - name: Publish
+        run: >
+          dotnet publish src/MemBooster/MemBooster.csproj -c Release -r win-x64 --self-contained true
+          -p:Platform=x64 -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:EnableMsixTooling=true -o publish
+
+      - name: Check that the app opens
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          $app = Start-Process publish/Mem-Booster.exe -PassThru
+          Start-Sleep -Seconds 20
+          try {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $image = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $image.Save("$PWD/evidence/screenshot.png")
+          } catch { Write-Warning "No screenshot: $_" }
+          $logs = "$env:APPDATA/Mem-Booster/logs"
+          if (Test-Path $logs) { Copy-Item $logs evidence/logs -Recurse }
+          $app.Refresh()
+          if ($app.HasExited) {
+            Get-Content "$logs/startup.log" -ErrorAction SilentlyContinue
+            throw "Mem-Booster closed by itself with exit code $($app.ExitCode)."
+          }
+          Write-Host "Window: '$($app.MainWindowTitle)', memory: $([int]($app.WorkingSet64 / 1MB)) MB"
+          Stop-Process -Id $app.Id -Force
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Mem-Booster-win-x64
+          path: publish
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: startup-check
+          path: evidence
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Mem-Booster-win-x64
+          path: Mem-Booster
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          zip -r "Mem-Booster-$TAG-win-x64.zip" Mem-Booster
+          gh release create "$TAG" "Mem-Booster-$TAG-win-x64.zip" --repo "$GITHUB_REPOSITORY" --title "Mem-Booster $TAG" --generate-notes --draft

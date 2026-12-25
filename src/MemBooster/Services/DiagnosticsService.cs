@@ -30,10 +30,20 @@ public sealed class DiagnosticsService
         {
             WriteAppInfo(tempRoot, version, appDataDirectory);
             WriteRunningProcesses(tempRoot);
+            try
+            {
+                File.WriteAllText(Path.Combine(tempRoot, "running-services.csv"), ServiceControlService.DescribeRunningServicesCsv(), Encoding.UTF8);
+            }
+            catch
+            {
+                // The rest of the bundle is still useful.
+            }
+
             CopyIfExists(Path.Combine(appDataDirectory, "local-profile.xml"), Path.Combine(tempRoot, "local-profile.xml"));
             CopyIfExists(Path.Combine(appDataDirectory, "settings.xml"), Path.Combine(tempRoot, "settings.xml"));
             CopyIfExists(Path.Combine(appDataDirectory, "device-optimise-state.xml"), Path.Combine(tempRoot, "device-optimise-state.xml"));
             CopyIfExists(Path.Combine(appDataDirectory, "stopped-services.json"), Path.Combine(tempRoot, "stopped-services.json"));
+            CopyIfExists(Path.Combine(appDataDirectory, "power-session.json"), Path.Combine(tempRoot, "power-session.json"));
             CopyIfExists(Path.Combine(appDataDirectory, "respawners.json"), Path.Combine(tempRoot, "respawners.json"));
             CopyDirectoryIfExists(Path.Combine(appDataDirectory, "logs"), Path.Combine(tempRoot, "logs"));
 

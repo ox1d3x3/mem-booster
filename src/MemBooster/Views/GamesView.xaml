@@ -1,0 +1,45 @@
+<UserControl
+    x:Class="MemBooster.Views.GamesView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource MbCardStyle}" Padding="20,16">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText"
+                               Text="Looking for your games..."
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                    <TextBlock Text="Boost and play closes the apps you chose, quiets services, starts the game, then Mem-Booster closes. Give a game its own list with Set up."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="Look again"
+                        Click="LookAgainButton_Click"
+                        VerticalAlignment="Center"/>
+                <Button Grid.Column="2"
+                        Content="Add a game..."
+                        Click="AddButton_Click"
+                        VerticalAlignment="Center"
+                        ToolTipService.ToolTip="Choose a game's .exe or its desktop shortcut. Use this for EA, Battle.net and Xbox games."/>
+            </Grid>
+        </Border>
+
+        <!-- Rows are built in code for the games found on this PC. -->
+        <ScrollViewer Grid.Row="1">
+            <StackPanel x:Name="GamesPanel" Spacing="6"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

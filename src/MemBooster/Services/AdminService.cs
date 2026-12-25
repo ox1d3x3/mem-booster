@@ -21,7 +21,8 @@ public static class AdminService
         }
     }
 
-    public static bool RelaunchAsAdministrator()
+    /// <param name="arguments">Arguments for the new process; none given means the current ones.</param>
+    public static bool RelaunchAsAdministrator(params string[] arguments)
     {
         if (IsCurrentProcessElevated())
         {
@@ -52,7 +53,7 @@ public static class AdminService
             UseShellExecute = true,
             Verb = "runas",
             WorkingDirectory = Path.GetDirectoryName(exePath) ?? Environment.CurrentDirectory,
-            Arguments = BuildArgumentString(Environment.GetCommandLineArgs().Skip(1))
+            Arguments = BuildArgumentString(arguments.Length > 0 ? arguments : Environment.GetCommandLineArgs().Skip(1))
         };
 
         try

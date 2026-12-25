@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the app's UI-free code directly, so no WinUI build is needed to test it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/MemBooster/Services/*.cs" LinkBase="App" />
+    <Compile Include="../../src/MemBooster/Models/*.cs" LinkBase="App" />
+    <Compile Include="../../src/MemBooster/AppInfo.cs" LinkBase="App" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+</Project>

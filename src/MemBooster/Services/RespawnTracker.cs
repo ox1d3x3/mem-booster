@@ -141,7 +141,7 @@ public sealed class RespawnTracker
             var ordered = _confirmedUtc
                 .OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(pair => pair.Key, pair => pair.Value.ToString("O"));
-            File.WriteAllText(_path, JsonSerializer.Serialize(ordered));
+            File.WriteAllText(_path, JsonSerializer.Serialize(ordered, AppJsonContext.Default.DictionaryStringString));
         }
         catch
         {

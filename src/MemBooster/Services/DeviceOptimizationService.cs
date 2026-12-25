@@ -23,6 +23,8 @@ public sealed class DeviceOptimizationService
     public const string MousePrecisionOptionId = "disable-pointer-precision";
     public const string MultimediaSchedulerOptionId = "gaming-multimedia-scheduler";
     public const string HardwareGpuSchedulingOptionId = "hardware-gpu-scheduling";
+    public const string WindowedGamesOptionId = "windowed-games";
+    private const string DirectXSettingsName = "DirectXUserGlobalSettings";
 
     private static readonly DeviceOptimizationOption[] AvailableOptions =
     {
@@ -53,6 +55,15 @@ public sealed class DeviceOptimizationService
             false,
             false,
             "Do not select this if you rely on Xbox/Game Bar recording."),
+        new(
+            WindowedGamesOptionId,
+            "Optimisations for windowed games",
+            "Gaming",
+            "Lowers input delay in DirectX 10 and 11 games played windowed or borderless.",
+            true,
+            false,
+            false,
+            null),
         new(
             VisualEffectsOptionId,
             "Reduce visual effects",
@@ -118,6 +129,9 @@ public sealed class DeviceOptimizationService
         new(GameCaptureOptionId, RegistryHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled", RegistryValueKind.DWord, 0, "Disable Xbox/Game DVR background capture history"),
         new(GameCaptureOptionId, RegistryHive.CurrentUser, @"System\GameConfigStore", "GameDVR_Enabled", RegistryValueKind.DWord, 0, "Disable Game DVR background recording"),
 
+        // Merged into the existing "Name=Value;" string, see SetRegistryValue.
+        new(WindowedGamesOptionId, RegistryHive.CurrentUser, @"Software\Microsoft\DirectX\UserGpuPreferences", DirectXSettingsName, RegistryValueKind.String, "SwapEffectUpgradeEnable=1;", "Enable optimisations for windowed games"),
+
         new(VisualEffectsOptionId, RegistryHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", RegistryValueKind.DWord, 0, "Disable transparency effects"),
         new(VisualEffectsOptionId, RegistryHive.CurrentUser, @"Control Panel\Desktop\WindowMetrics", "MinAnimate", RegistryValueKind.String, "0", "Disable minimise/maximise window animation"),
 
@@ -144,6 +158,28 @@ public sealed class DeviceOptimizationService
     }
 
     public bool HasActiveState() => File.Exists(_statePath);
+
+    /// <summary>The applied options include the power plan, so Gaming Mode leaves power alone.</summary>
+    public bool ManagesPowerPlan() => HasActiveState() && ReadState(state =>
+        !string.IsNullOrWhiteSpace(state.CreatedPowerSchemeGuid)
+        || !string.IsNullOrWhiteSpace(state.OriginalPowerSchemeGuid));
+
+    /// <summary>Undoing the applied options touches more than this user's own settings.</summary>
+    public bool RevertNeedsAdmin() => HasActiveState() && ReadState(state =>
+        state.WindowsSearchWasRunning == true || state.RegistryBackups.Any(b => b.Hive != RegistryHive.CurrentUser));
+
+    // An unreadable state counts as "yes" for both questions above: the careful answer.
+    private bool ReadState(Func<DeviceOptimizationState, bool> question)
+    {
+        try
+        {
+            return question(LoadState(_statePath));
+        }
+        catch
+        {
+            return true;
+        }
+    }
 
     public IReadOnlyList<DeviceOptimizationOption> GetAvailableOptions() => AvailableOptions;
 
@@ -177,17 +213,28 @@ public sealed class DeviceOptimizationService
             return new DeviceOptimizationResult(false, "No Device Optimise options were selected.", messages);
         }
 
-        if (HasActiveState())
-        {
-            Log($"Existing device optimisation state found: {_statePath}");
-            return new DeviceOptimizationResult(true, "Device Optimise is already active. Use Revert Device Optimise before applying again.", messages);
-        }
-
         Log("Selected Device Optimise options: " + string.Join(", ", selectedOptions.Select(option => option.Id)));
 
         progress?.Invoke("Capturing selected Windows 11 gaming settings...", 8);
-        var state = DeviceOptimizationState.CaptureEmpty();
-        state.AppliedOptionIds.AddRange(selectedOptions.Select(option => option.Id));
+
+        // Options can be added one at a time. The first value ever captured is the one to go
+        // back to, so an option that's already on is set again without a new backup.
+        var state = HasActiveState() ? LoadState(_statePath) : DeviceOptimizationState.CaptureEmpty();
+        if (state.AppliedOptionIds.Count == 0)
+        {
+            state.AppliedOptionIds.AddRange(InferAppliedOptionIds(state));
+        }
+
+        if (state.AppliedOptionIds.Contains(UltimatePowerPlanOptionId, StringComparer.OrdinalIgnoreCase))
+        {
+            requestedOptions.Remove(UltimatePowerPlanOptionId); // Don't create the plan twice.
+        }
+
+        var captureSearch = requestedOptions.Contains(SearchIndexingOptionId)
+                            && !state.AppliedOptionIds.Contains(SearchIndexingOptionId, StringComparer.OrdinalIgnoreCase);
+        state.AppliedOptionIds.AddRange(selectedOptions
+            .Select(option => option.Id)
+            .Except(state.AppliedOptionIds.ToArray(), StringComparer.OrdinalIgnoreCase));
 
         if (requestedOptions.Contains(UltimatePowerPlanOptionId))
         {
@@ -197,9 +244,14 @@ public sealed class DeviceOptimizationService
         var selectedRegistryOptimisations = RegistryOptimisations
             .Where(optimisation => requestedOptions.Contains(optimisation.OptionId))
             .ToArray();
-        state.RegistryBackups.AddRange(selectedRegistryOptimisations.Select(CaptureRegistryBackup));
+        state.RegistryBackups.AddRange(selectedRegistryOptimisations
+            .Where(o => !state.RegistryBackups.Any(b => b.Hive == o.Hive
+                                                       && string.Equals(b.Path, o.Path, StringComparison.OrdinalIgnoreCase)
+                                                       && string.Equals(b.Name, o.Name, StringComparison.OrdinalIgnoreCase)))
+            .Select(CaptureRegistryBackup)
+            .ToArray());
 
-        if (requestedOptions.Contains(SearchIndexingOptionId))
+        if (captureSearch)
         {
             state.WindowsSearchWasRunning = QueryServiceRunning("WSearch", Log);
             state.WindowsSearchExists = state.WindowsSearchWasRunning.HasValue;
@@ -511,7 +563,10 @@ public sealed class DeviceOptimizationService
         using var baseKey = RegistryKey.OpenBaseKey(optimisation.Hive, RegistryView.Default);
         using var key = baseKey.CreateSubKey(optimisation.Path, writable: true)
             ?? throw new InvalidOperationException("Could not open or create registry key.");
-        key.SetValue(optimisation.Name, optimisation.NewValue, optimisation.NewValueKind);
+        var value = optimisation.Name == DirectXSettingsName
+            ? GameReadyProbe.MergeSetting(key.GetValue(optimisation.Name) as string, "SwapEffectUpgradeEnable", "1")
+            : optimisation.NewValue;
+        key.SetValue(optimisation.Name, value, optimisation.NewValueKind);
     }
 
     private static void RestoreRegistryValue(RegistryBackup backup)

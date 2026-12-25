@@ -8,7 +8,7 @@ namespace MemBooster.Services;
 
 /// <summary>
 /// Stops and restores a curated allowlist of Windows services that interfere with
-/// gaming (Gaming Mode, and the Stop Services button).
+/// gaming (Gaming Mode).
 ///
 /// Safety model ("nothing breaks"):
 ///   * Allowlist only — a service that is not in <see cref="Catalog"/> can never be
@@ -17,7 +17,7 @@ namespace MemBooster.Services;
 ///     always returns every service to normal on its own.
 ///   * Never cascade — a service with any running dependent is skipped instead of
 ///     letting the SCM stop the dependents too.
-///   * Every service Mem-Booster stops is recorded on disk, so Restore Services works
+///   * Every service Mem-Booster stops is recorded on disk, so Back to normal works
 ///     even after the app is closed and reopened.
 /// </summary>
 public sealed class ServiceControlService
@@ -43,8 +43,8 @@ public sealed class ServiceControlService
         new("WSearch", "Windows Search indexing", "Indexes files in bursts of disk activity that cause frame-time spikes. Start-menu search still finds apps.", ServiceTier.Recommended),
         new("DiagTrack", "Connected User Experiences and Telemetry", "Telemetry: wakes at random, writes to disk and uploads to Microsoft.", ServiceTier.Recommended),
         new("dmwappushservice", "Device Management WAP Push", "Routes telemetry and device-management messages.", ServiceTier.Recommended),
-        new("DoSvc", "Delivery Optimization", "Uploads and downloads update data peer-to-peer in the background. Windows may refuse this one.", ServiceTier.Recommended),
-        new("wuauserv", "Windows Update", "Update scans and downloads mid-match. Comes back with Restore or a restart.", ServiceTier.Recommended),
+        new("DoSvc", "Delivery Optimization", "Uploads and downloads update data peer-to-peer in the background. Pauses Store and Xbox app downloads. Windows may refuse this one.", ServiceTier.Recommended),
+        new("wuauserv", "Windows Update", "Update scans and downloads mid-match. Also pauses Store and Xbox app installs.", ServiceTier.Recommended),
         new("BITS", "Background Intelligent Transfer", "Background downloads for Windows Update and apps.", ServiceTier.Recommended),
         new("WerSvc", "Windows Error Reporting", "Collects crash dumps: heavy disk use when it triggers.", ServiceTier.Recommended),
         new("wercplsupport", "Problem Reports Control Panel Support", "Manages queued crash reports.", ServiceTier.Recommended),
@@ -65,6 +65,28 @@ public sealed class ServiceControlService
         new("bravem", "Brave Update (on-demand)", "Brave background updater.", ServiceTier.Recommended),
         new("MozillaMaintenance", "Mozilla Maintenance", "Firefox background updater.", ServiceTier.Recommended),
         new("AdobeARMservice", "Adobe Acrobat Update", "Adobe background updater.", ServiceTier.Recommended),
+        new("InventorySvc", "Inventory and Compatibility Appraisal", "Scans installed apps and drivers for Windows upgrade checks.", ServiceTier.Recommended),
+        new("whesvc", "Windows Health and Optimized Experiences", "Background health monitoring and recommendations.", ServiceTier.Recommended),
+        new("WSAIFabricSvc", "Windows AI Fabric", "Background host for Copilot+ and other Windows AI features.", ServiceTier.Recommended),
+        new("diagsvc", "Diagnostic Execution", "Runs troubleshooting tasks in the background.", ServiceTier.Recommended),
+        new("OneDrive Updater Service", "OneDrive Updater", "OneDrive background updater.", ServiceTier.Recommended),
+        new("dbupdate", "Dropbox Update", "Dropbox background updater.", ServiceTier.Recommended),
+        new("dbupdatem", "Dropbox Update (on-demand)", "Dropbox background updater.", ServiceTier.Recommended),
+        new("AdobeUpdateService", "Adobe Update", "Creative Cloud background updater.", ServiceTier.Recommended),
+        new("AGSService", "Adobe Genuine Software Integrity", "Adobe licence checks in the background.", ServiceTier.Recommended),
+        new("AGMService", "Adobe Genuine Monitor", "Adobe licence checks in the background.", ServiceTier.Recommended),
+        new("FoxitReaderUpdateService", "Foxit Reader Update", "Foxit background updater.", ServiceTier.Recommended),
+        new("SystemUsageReportSvc_QUEENCREEK", "Intel System Usage Report", "Intel usage telemetry.", ServiceTier.Recommended),
+        new("ESRV_SVC_QUEENCREEK", "Intel Energy Server", "Intel usage telemetry.", ServiceTier.Recommended),
+        new("HpTouchpointAnalyticsService", "HP Insights Analytics", "HP telemetry.", ServiceTier.Recommended),
+        new("DDVDataCollector", "Dell Data Vault Collector", "Dell telemetry.", ServiceTier.Recommended),
+        new("DDVRulesProcessor", "Dell Data Vault Processor", "Dell telemetry.", ServiceTier.Recommended),
+        new("DDVCollectorSvcApi", "Dell Data Vault API", "Dell telemetry.", ServiceTier.Recommended),
+        new("SupportAssistAgent", "Dell SupportAssist", "Dell scans and support prompts.", ServiceTier.Recommended),
+        new("ImControllerService", "Lenovo System Interface Foundation", "Lenovo Vantage background tasks.", ServiceTier.Recommended),
+        new("ASUSSystemAnalysis", "ASUS System Analysis", "ASUS telemetry.", ServiceTier.Recommended),
+        new("ASUSSystemDiagnosis", "ASUS System Diagnosis", "ASUS diagnostics.", ServiceTier.Recommended),
+        new("VSStandardCollectorService150", "Visual Studio Standard Collector", "Visual Studio diagnostics.", ServiceTier.Recommended),
 
         // ── Situational: shown unticked; each costs you a feature until restored ──
         new("Spooler", "Print Spooler", "You can't print until it's restored.", ServiceTier.Optional),
@@ -89,6 +111,25 @@ public sealed class ServiceControlService
         new("HvHost", "Hyper-V Host", "Hyper-V virtual machines.", ServiceTier.Optional),
         new("DPS", "Diagnostic Policy Service", "Windows troubleshooters and problem detection.", ServiceTier.Optional),
         new("WdiServiceHost", "Diagnostic Service Host", "Windows troubleshooters.", ServiceTier.Optional),
+        new("ClickToRunSvc", "Microsoft Office Click-to-Run", "Office updates. Office apps may not open properly until restored.", ServiceTier.Optional),
+        new("UnistoreSvc_", "User Data Storage", "Contacts and calendar storage for Microsoft apps.", ServiceTier.Optional),
+        new("UserDataSvc_", "User Data Access", "Contacts and calendar access for Microsoft apps.", ServiceTier.Optional),
+        new("MessagingService_", "Messaging", "Text messages through Windows.", ServiceTier.Optional),
+        new("icssvc", "Mobile Hotspot", "Sharing this PC's internet as a hotspot.", ServiceTier.Optional),
+        new("SEMgrSvc", "Payments and NFC", "Contactless payments.", ServiceTier.Optional),
+        new("WalletService", "Wallet", "Windows Wallet.", ServiceTier.Optional),
+        new("TermService", "Remote Desktop", "Nobody can connect to this PC with Remote Desktop.", ServiceTier.Optional),
+        new("RemoteRegistry", "Remote Registry", "Remote registry administration.", ServiceTier.Optional),
+        new("SQLWriter", "SQL Server VSS Writer", "Database backups.", ServiceTier.Optional),
+        new("MSSQL$*", "SQL Server instance", "Local databases stop until restored.", ServiceTier.Optional),
+        new("MSSQLSERVER", "SQL Server", "Local databases stop until restored.", ServiceTier.Optional),
+        new("MySQL*", "MySQL", "Local databases stop until restored.", ServiceTier.Optional),
+        new("postgresql*", "PostgreSQL", "Local databases stop until restored.", ServiceTier.Optional),
+        new("com.docker.service", "Docker Desktop", "Docker can't start containers until restored.", ServiceTier.Optional),
+        new("VMAuthdService", "VMware Authorization", "VMware virtual machines.", ServiceTier.Optional),
+        new("IpOverUsbSvc", "Windows Phone IP over USB", "Leftover Windows Phone developer tool.", ServiceTier.Optional),
+        new("Apple Mobile Device Service", "Apple Mobile Device", "iTunes can't see an iPhone until restored.", ServiceTier.Optional),
+        new("Bonjour Service", "Bonjour", "AirPrint and Apple device discovery.", ServiceTier.Optional),
     };
 
     // Hard stop list. Even if one of these were ever added to the catalog by mistake, it
@@ -97,7 +138,7 @@ public sealed class ServiceControlService
     private static readonly string[] NeverStopPrefixes =
     {
         "Audiosrv", "AudioEndpointBuilder", "Dhcp", "Dnscache", "NlaSvc", "netprofm", "Wcmsvc", "WlanSvc", "iphlpsvc",
-        "mpssvc", "BFE", "WinDefend", "WdNisSvc", "SecurityHealthService", "wscsvc", "Sense", "mpsdrv",
+        "mpssvc", "BFE", "WinDefend", "WdNisSvc", "SecurityHealthService", "wscsvc", "Sense", "mpsdrv", "MDCoreSvc", "webthreatdef", "AVP", "KSDE",
         "bthserv", "BthAvctpSvc", "BTAGService", "BluetoothUserService", "DevicesFlowUserSvc",
         "Xbl", "XboxGipSvc", "XboxNetApiSvc", "GamingServices",
         "vgc", "vgk", "EasyAntiCheat", "BEService", "FACEIT", "Steam Client Service", "EABackgroundService", "UbisoftGameLauncher",
@@ -178,7 +219,7 @@ public sealed class ServiceControlService
     /// <summary>
     /// Drops recorded services that Windows has already brought back (usually after a
     /// restart), or that no longer exist. Returns how many were dropped. Services still
-    /// stopped are kept, so Restore Services only lights up when it has work to do.
+    /// stopped are kept, so Back to normal only lights up when it has work to do.
     /// </summary>
     public int PruneRestartedServices(Action<string>? trace = null)
     {
@@ -297,6 +338,35 @@ public sealed class ServiceControlService
             trace);
     }
 
+    /// <summary>Every running service and how Gaming Mode treats it, for diagnostics.</summary>
+    public static string DescribeRunningServicesCsv()
+    {
+        static string Q(string v) => "\"" + v.Replace("\"", "\"\"") + "\"";
+        var csv = new System.Text.StringBuilder("ServiceName,DisplayName,Executable,CanStop,GamingMode\r\n");
+        foreach (var service in ServiceController.GetServices().OrderBy(s => s.ServiceName, StringComparer.OrdinalIgnoreCase))
+        {
+            using (service)
+            {
+                try
+                {
+                    if (service.Status != ServiceControllerStatus.Running)
+                    {
+                        continue;
+                    }
+
+                    var mode = IsNeverStop(service.ServiceName) ? "never" : TryMatchCatalog(service.ServiceName, out var c) ? c.Tier.ToString() : "not listed";
+                    csv.AppendLine(string.Join(",", Q(service.ServiceName), Q(service.DisplayName), Q(GetServiceExecutableName(service.ServiceName) ?? ""), service.CanStop, mode));
+                }
+                catch
+                {
+                    // Uninstalled or unreadable: leave it out.
+                }
+            }
+        }
+
+        return csv.ToString();
+    }
+
     /// <summary>
     /// Finds running Windows services whose own executable is one of the selected apps
     /// (e.g. tailscaled.exe, pia-service.exe). Killing such a process is pointless:
@@ -373,7 +443,7 @@ public sealed class ServiceControlService
     /// <summary>
     /// Stops services found by <see cref="FindServicesForApps"/>. Each one is re-verified
     /// at stop time (still own-process, still the same executable, still not protected),
-    /// then recorded so Restore Services brings it back.
+    /// then recorded so Back to normal brings it back.
     /// </summary>
     public ServiceStopResult StopAppServices(IReadOnlyCollection<AppServiceTarget> targets, Action<string>? trace = null)
     {
@@ -782,7 +852,7 @@ public sealed class ServiceControlService
                 return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             }
 
-            var names = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(_statePath)) ?? new List<string>();
+            var names = JsonSerializer.Deserialize(File.ReadAllText(_statePath), AppJsonContext.Default.ListString) ?? new List<string>();
             // Holds both catalog services and app services stopped during a boost. Restore
             // only ever *starts* names Mem-Booster itself stopped, so no allowlist filter here.
             return new HashSet<string>(names.Where(IsPlausibleServiceName), StringComparer.OrdinalIgnoreCase);
@@ -808,7 +878,7 @@ public sealed class ServiceControlService
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(_statePath)!);
-            var json = JsonSerializer.Serialize(names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList());
+            var json = JsonSerializer.Serialize(names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList(), AppJsonContext.Default.ListString);
             File.WriteAllText(_statePath, json);
         }
         catch

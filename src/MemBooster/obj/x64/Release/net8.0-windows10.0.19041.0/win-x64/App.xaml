@@ -7,6 +7,108 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Brand colours, and the primary (green) button with its hover and pressed states. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="MbWindowBrush" Color="#0B0F14" />
+                    <SolidColorBrush x:Key="MbCardBrush" Color="#121821" />
+                    <SolidColorBrush x:Key="MbCardStrokeBrush" Color="#1F2935" />
+                    <SolidColorBrush x:Key="MbHoverBrush" Color="#1A222D" />
+                    <SolidColorBrush x:Key="MbAccentBrush" Color="#2EE59D" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#0F7A43" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#128A4D" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#0C6437" />
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#DDFFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="MbWindowBrush" Color="#EEF1F4" />
+                    <SolidColorBrush x:Key="MbCardBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="MbCardStrokeBrush" Color="#DCE1E7" />
+                    <SolidColorBrush x:Key="MbHoverBrush" Color="#E2E7EC" />
+                    <SolidColorBrush x:Key="MbAccentBrush" Color="#0B7A4B" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#0F7A43" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#128A4D" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#0C6437" />
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#DDFFFFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <SolidColorBrush x:Key="MbSelectedRowBrush" Color="#22C55E" />
+
+            <Style x:Key="MbCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource MbCardBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource MbCardStrokeBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
+
+            <Style x:Key="MbLabelStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+
+            <Style x:Key="MbValueStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="24" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="MbPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="20,9" />
+            </Style>
+
+            <!-- Side bar item: an icon over a label, with an accent bar while it's the open page. -->
+            <Style x:Key="MbNavButtonStyle" TargetType="RadioButton">
+                <Setter Property="Width" Value="76" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="60" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Grid Background="Transparent">
+                                <Border x:Name="Hover" Background="{ThemeResource MbHoverBrush}" CornerRadius="10" Opacity="0" />
+                                <Border x:Name="Bar" Background="{ThemeResource MbAccentBrush}" Width="3" Height="24" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" />
+                                <ContentPresenter x:Name="Label" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.65" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Hover.Opacity" Value="0.6" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled" />
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="CheckStates">
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="Bar.Opacity" Value="1" />
+                                                <Setter Target="Label.Opacity" Value="1" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Unchecked" />
+                                        <VisualState x:Name="Indeterminate" />
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

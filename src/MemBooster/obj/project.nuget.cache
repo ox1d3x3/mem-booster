@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "a7KH31lkJ7o=",
+  "dgSpecHash": "c0Z3K9rfDDY=",
   "success": true,
-  "projectFilePath": "C:\\Users\\X1\\Downloads\\mem-booster (1)\\mem-booster\\src\\MemBooster\\MemBooster.csproj",
+  "projectFilePath": "C:\\Users\\X1\\Downloads\\mem-booster-v0.11.0\\mem-booster\\src\\MemBooster\\MemBooster.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\X1\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.33\\microsoft.net.illink.tasks.8.0.33.nupkg.sha512",
     "C:\\Users\\X1\\.nuget\\packages\\microsoft.web.webview2\\1.0.2651.64\\microsoft.web.webview2.1.0.2651.64.nupkg.sha512",

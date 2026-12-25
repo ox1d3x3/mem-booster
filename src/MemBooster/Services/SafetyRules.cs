@@ -70,7 +70,23 @@ public static class SafetyRules
         "vmware-authd.exe",
         "vmware-usbarbitrator64.exe",
         "lockapp.exe",
-};
+
+        // Windows servicing, sign-in and installers: interrupting these can damage Windows or an install.
+        "trustedinstaller.exe",
+        "tiworker.exe",
+        "msiexec.exe",
+        "mousocoreworker.exe",
+        "usoclient.exe",
+        "logonui.exe",
+        "consent.exe",
+        "userinit.exe",
+        "dashost.exe",
+        "unsecapp.exe",
+        "wlanext.exe",
+        "backgroundtaskhost.exe",
+        "vmmem.exe",
+        "vmmemwsl.exe",
+    };
 
     private static readonly HashSet<string> ManualOnlyProcessNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -102,7 +118,6 @@ public static class SafetyRules
         "windowsterminal.exe",
         "openconsole.exe",
         "terminal.exe",
-        "conhost.exe",
         "crashpad_handler.exe",
         "bravecrashhandler.exe",
         "bravecrashhandler64.exe",
@@ -161,7 +176,6 @@ public static class SafetyRules
         "steelseriesgg.exe",
         "sonar.exe",
         "elgato streamdeck.exe",
-        "streamdeck.exe",
         "gskill.exe",
         "nzxt cam.exe",
         "cam.exe",
@@ -194,15 +208,6 @@ public static class SafetyRules
         "parsec.exe",
         "moonlight.exe",
         "sunshine.exe",
-        "xboxapp.exe",
-        "xboxpcapp.exe",
-        "xboxappservices.exe",
-        "gamingservices.exe",
-        "gamingservicesnet.exe",
-        "gamebar.exe",
-        "gamebarftserver.exe",
-        "gamebarpresencewriter.exe",
-        "xboxgamebarwidgets.exe",
         "vgtray.exe",
         "vgc.exe",
         "easyanticheat.exe",
@@ -243,22 +248,10 @@ public static class SafetyRules
         "usblcd.exe",
         "usblcdnew.exe",
 
-        // Virtualisation/database/license services are not game bloat. They should not be selected automatically.
-        "vmnat.exe",
-        "vmnetdhcp.exe",
-        "vmware-authd.exe",
-        "vmware-usbarbitrator64.exe",
-        "sqlwriter.exe",
-        "sppsvc.exe",
-        "ngciso.exe",
-        "useroobebroker.exe",
-
         // Security/VPN/driver/tuning tools excluded from automated profiles
         "avp.exe",
         "avpui.exe",
-        "msmpeng.exe",
         "mssense.exe",
-        "nissrv.exe",
         "senseir.exe",
         "sensecncproxy.exe",
         "simplewall.exe",
@@ -288,7 +281,6 @@ public static class SafetyRules
         "atieclxx.exe",
         "atiesrxx.exe",
         "cncmd.exe",
-        "cpumetricsserver.exe",
         "corsairdevicecontrolservice.exe",
         "easytuneengineservice.exe",
         "gcc.exe",
@@ -298,9 +290,25 @@ public static class SafetyRules
         "rtkbtmanserv.exe",
         "lghub_updater.exe",
         "logi_lamparray_service.amd64.exe",
-};
 
-
+        // More firewalls, security tools and anti-cheat
+        "gunwall.exe",
+        "portmaster.exe",
+        "glasswire.exe",
+        "mbam.exe",
+        "mbamservice.exe",
+        "avastsvc.exe",
+        "avgsvc.exe",
+        "bdservicehost.exe",
+        "ekrn.exe",
+        "egui.exe",
+        "vgm.exe",
+        "eaanticheat.gameservice.exe",
+        "eaanticheat.gameservicelauncher.exe",
+        "punkbuster.exe",
+        "pnkbstra.exe",
+        "gameguard.des",
+    };
 
     private static readonly HashSet<string> RecommendedGamingBoostNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -403,7 +411,20 @@ public static class SafetyRules
         "supportassistagent.exe",
         "hpsupportassistant.exe",
         "lenovovantage.exe",
-        "lenovovantage-(genericmessagingaddin).exe"
+        "lenovovantage-(genericmessagingaddin).exe",
+
+        // Preinstalled and Store apps that sit in the background
+        "whatsapp.root.exe",
+        "linkedin.exe",
+        "pilotshubapp.exe",
+        "solitaire.exe",
+        "facebook.exe",
+        "instagram.exe",
+        "tiktok.exe",
+        "disneyplus.exe",
+        "m365copilot.exe",
+        "thunderbird.exe",
+        "spotifylauncher.exe",
     };
 
     private static readonly HashSet<string> ExtremeGamingBoostNames = new(RecommendedGamingBoostNames, StringComparer.OrdinalIgnoreCase)
@@ -442,7 +463,6 @@ public static class SafetyRules
         "officec2rclient.exe",
         "sdxhelper.exe",
         "msosync.exe",
-        "lync.exe",
         "ucmapi.exe",
 
         // Extra browsers, helpers and update trays
@@ -542,9 +562,6 @@ public static class SafetyRules
         "filecoauth.exe",
         "filesynchelper.exe",
         "windowspackagemanagerserver.exe",
-        "bravecrashhandler.exe",
-        "bravecrashhandler64.exe",
-        "crashpad_handler.exe",
         "microsoft.cmdpal.ui.exe",
         "microsoft.cmdpal.ext.powertoys.exe",
         "everythingcmdpal3.exe",
@@ -578,7 +595,39 @@ public static class SafetyRules
         "teracopyservice.exe",
         "zima.exe",
         "zima-backup-v2.exe",
-};
+
+        // Animated wallpapers, AI apps, downloaders and password managers
+        "wallpaper64.exe",
+        "wallpaper32.exe",
+        "wallpaperservice32.exe",
+        "wallpaperservice64.exe",
+        "lively.exe",
+        "chatgpt.exe",
+        "claude.exe",
+        "perplexity.exe",
+        "comet.exe",
+        "ollama.exe",
+        "ollama app.exe",
+        "lm studio.exe",
+        "qbittorrent.exe",
+        "utorrent.exe",
+        "bittorrent.exe",
+        "transmission-qt.exe",
+        "deluge.exe",
+        "jdownloader2.exe",
+        "bitwarden.exe",
+        "1password.exe",
+        "hoobibitwardencompanion.exe",
+        "hoobibitwardencommandpaletteextension.exe",
+        "protondrive.exe",
+        "pcloud.exe",
+        "cloud-drive-ui.exe",
+        "floorp.exe",
+        "thorium.exe",
+        "ditto.exe",
+        "ueli.exe",
+        "flow.launcher.exe",
+    };
 
     private static readonly HashSet<string> AggressiveGamingSessionNames = new(ExtremeGamingBoostNames, StringComparer.OrdinalIgnoreCase)
     {
@@ -587,94 +636,7 @@ public static class SafetyRules
         "searchindexer.exe",
         "searchprotocolhost.exe",
         "searchfilterhost.exe",
-        "searchapp.exe",
-        "widgets.exe",
-        "widgetboard.exe",
-        "widgetservice.exe",
-        "microsoftstartfeedprovider.exe",
-        "appactions.exe",
-        "crossdeviceresume.exe",
-        "windowscopilot.exe",
-        "copilot.exe",
-        "phoneexperiencehost.exe",
-        "yourphone.exe",
-        "mspcmanager.exe",
-        "mspcmanagercore.exe",
-        "mspcmanagerservice.exe",
         "windowscommandpalette.exe",
-        "microsoft.cmdpal.ui.exe",
-        "microsoft.cmdpal.ext.powertoys.exe",
-        "everything.exe",
-        "everythingcmdpal3.exe",
-        "powermodecmdpal.exe",
-        "baldbeardedbuilder.weatherextension.exe",
-        "hoobi.bitwardencommandpaletteextension.exe",
-        "jpsoftworks.toggledarkmodeextension.exe",
-        "jpsoftworks.unitconverterextension.exe",
-        "powertoys.exe",
-        "powertoys.runner.exe",
-        "powertoys.advancedpaste.exe",
-        "powertoys.alwaysontop.exe",
-        "powertoys.awake.exe",
-        "powertoys.colorpickerui.exe",
-        "powertoys.cropandlock.exe",
-        "powertoys.fancyzones.exe",
-        "powertoys.peek.ui.exe",
-        "powertoys.powerdisplay.exe",
-        "powertoys.powerlauncher.exe",
-        "powertoys.quickaccess.exe",
-        "googledrivefs.exe",
-        "googledrivesync.exe",
-        "onedrive.exe",
-        "filecoauth.exe",
-        "filesynchelper.exe",
-        "officeclicktorun.exe",
-        "msedge.exe",
-        "msedgewebview2.exe",
-        "chrome.exe",
-        "brave.exe",
-        "firefox.exe",
-        "vivaldi.exe",
-        "opera.exe",
-        "operagx.exe",
-        "devenv.exe",
-        "devhub.exe",
-        "perfwatson2.exe",
-        "servicehub.host.extensibility.x64.exe",
-        "standardcollector.service.exe",
-        "workspacelauncherforvscode.exe",
-        "msbuild.exe",
-        "vbcscompiler.exe",
-        "vbcsccompiler.exe",
-        "code.exe",
-        "postman.exe",
-        "docker desktop.exe",
-        "dockerdesktop.exe",
-        "githubdesktop.exe",
-        "notepad++.exe",
-        "fdm.exe",
-        "helperservice.exe",
-        "wenativehost.exe",
-        "flameshot.exe",
-        "teracopy.exe",
-        "teracopyservice.exe",
-        "zima.exe",
-        "zima-backup-v2.exe",
-        "spotify.exe",
-        "tidal.exe",
-        "vlc.exe",
-        "itunes.exe",
-        "netflix.exe",
-        "primevideo.exe",
-        "slack.exe",
-        "zoom.exe",
-        "webex.exe",
-        "teams.exe",
-        "ms-teams.exe",
-        "msteams.exe",
-        "telegram.exe",
-        "whatsapp.exe",
-        "signal.exe",
 
         // Broader non-gaming workstation/productivity apps for Aggressive Select.
         // These are selected only after gaming/driver/security/core Windows exclusions are checked.
@@ -697,21 +659,10 @@ public static class SafetyRules
         "substance3dpainter.exe",
         "substance 3d designer.exe",
         "substance3ddesigner.exe",
-        "creative cloud.exe",
         "creative cloud helper.exe",
         "creative cloud ui helper.exe",
-        "ccxprocess.exe",
         "coresync.exe",
-        "core sync.exe",
         "adobeipcbroker.exe",
-        "adobe desktop service.exe",
-        "adobenotificationclient.exe",
-        "adobecollabsync.exe",
-        "adobegcclient.exe",
-        "acrobat.exe",
-        "acrocef.exe",
-        "acrotray.exe",
-        "armsvc.exe",
         "acad.exe",
         "acadlt.exe",
         "autocad.exe",
@@ -728,9 +679,6 @@ public static class SafetyRules
         "civil3d.exe",
         "recap.exe",
         "recapviewer.exe",
-        "adskaccess.exe",
-        "autodeskaccess.exe",
-        "autodeskdesktopapp.exe",
         "autodeskdesktopconnector.exe",
         "desktopconnector.applications.tray.exe",
         "desktopconnector.exe",
@@ -759,7 +707,6 @@ public static class SafetyRules
         "cursor.exe",
         "windsurf.exe",
         "copilot-language-server.exe",
-        "copilot.exe",
         "pycharm.exe",
         "webstorm.exe",
         "idea.exe",
@@ -774,12 +721,10 @@ public static class SafetyRules
         "blender.exe",
         "sketchup.exe",
         "sketchupviewer.exe",
-        "figma.exe",
-        "figma agent.exe",
         "lunacy.exe",
         "affinity photo.exe",
         "affinity designer.exe",
-        "affinity publisher.exe"
+        "affinity publisher.exe",
     };
 
     private static readonly string[] GamingRelatedNameTokens =
@@ -813,7 +758,6 @@ public static class SafetyRules
         "conhost", "dllhost", "rundll32", "fontdrvhost", "dwm", "sihost", "shellhost", "shellexperiencehost",
         "startmenuexperiencehost", "taskhost", "winlogon", "wininit", "crashpad", "crashhandler", "werfault"
     };
-
 
     private static readonly string[] AggressiveNonGamingAppTokens =
     {
@@ -853,7 +797,43 @@ public static class SafetyRules
         var normalised = NormaliseProcessName(processName);
         return !IsBlocked(normalised)
             && !ManualOnlyProcessNames.Contains(normalised)
-            && ExtremeGamingBoostNames.Contains(normalised);
+            && (ExtremeGamingBoostNames.Contains(normalised) || IsPowerToy(normalised));
+    }
+
+    // PowerToys adds a new helper in most releases; match the family, not a list.
+    private static bool IsPowerToy(string normalised) =>
+        normalised.StartsWith("powertoys.", StringComparison.OrdinalIgnoreCase);
+
+    // Manual-only names that are just part of the app that started them.
+    private static readonly HashSet<string> HelperProcessNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "cmd.exe", "powershell.exe", "pwsh.exe", "openconsole.exe",
+        "crashpad_handler.exe", "bravecrashhandler.exe", "bravecrashhandler64.exe",
+        "werfault.exe", "werfaultsecure.exe"
+    };
+
+    // Programs whose job is opening other programs. What they opened isn't part of them.
+    private static readonly HashSet<string> AppStarterNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "explorer.exe", "flow.launcher.exe", "ueli.exe", "powertoys.powerlauncher.exe",
+        "microsoft.cmdpal.ui.exe", "everything.exe", "totalcmd64.exe"
+    };
+
+    /// <summary>
+    /// Boosting an app also closes what it started, but never a launcher, game service,
+    /// VPN, chat, driver or tuning tool that just happened to be opened from it (Steam
+    /// started from a browser link, say). Those close only if ticked, or along with a
+    /// ticked app of the same kind (Steam and its own web helper).
+    /// </summary>
+    public static bool IsKeptWhenParentCloses(string processName, string parentName)
+    {
+        var child = NormaliseProcessName(processName);
+        var parent = NormaliseProcessName(parentName);
+        return IsBlocked(child)
+            || AppStarterNames.Contains(parent)
+            || (ManualOnlyProcessNames.Contains(child)
+                && !HelperProcessNames.Contains(child)
+                && !(ManualOnlyProcessNames.Contains(parent) && !HelperProcessNames.Contains(parent)));
     }
 
     // Token lists compacted once (spaces, dashes and underscores removed) instead of on
@@ -897,7 +877,7 @@ public static class SafetyRules
         }
 
         // Aggressive already includes every Extreme and Safe-list name.
-        if (AggressiveGamingSessionNames.Contains(normalised))
+        if (AggressiveGamingSessionNames.Contains(normalised) || IsPowerToy(normalised))
         {
             return true;
         }
@@ -940,7 +920,7 @@ public static class SafetyRules
             return new ProcessRisk(true, "Safe list", "Included in default boost selection");
         }
 
-        if (ExtremeGamingBoostNames.Contains(normalised))
+        if (ExtremeGamingBoostNames.Contains(normalised) || IsPowerToy(normalised))
         {
             return new ProcessRisk(true, "Extreme", "Included only when Extreme Select is used");
         }
