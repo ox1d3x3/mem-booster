@@ -65,7 +65,10 @@ public sealed class ProfileService
                 ConfirmBoost = !string.Equals((string?)root?.Attribute("confirmBoost"), "false", StringComparison.OrdinalIgnoreCase),
                 BoostWarningAccepted = ReadFlag(root, "boostWarningAccepted"),
                 GamePath = (string?)root?.Attribute("gamePath"),
-                GameTitle = (string?)root?.Attribute("gameTitle")
+                GameTitle = (string?)root?.Attribute("gameTitle"),
+                LastGameId = (string?)root?.Attribute("lastGame"),
+                Accent = AccentColor.Find((string?)root?.Attribute("accent")).Id,
+                AlwaysAdmin = ReadFlag(root, "alwaysAdmin")
             };
         }
         catch
@@ -85,7 +88,14 @@ public sealed class ProfileService
                 new XAttribute("smartClose", settings.SmartClose),
                 new XAttribute("fastBoost", settings.FastBoost),
                 new XAttribute("confirmBoost", settings.ConfirmBoost),
-                new XAttribute("boostWarningAccepted", settings.BoostWarningAccepted));
+                new XAttribute("boostWarningAccepted", settings.BoostWarningAccepted),
+                new XAttribute("accent", settings.Accent),
+                new XAttribute("alwaysAdmin", settings.AlwaysAdmin));
+
+            if (settings.LastGameId is not null)
+            {
+                root.Add(new XAttribute("lastGame", settings.LastGameId));
+            }
 
             if (!string.IsNullOrWhiteSpace(settings.GamePath))
             {
@@ -181,7 +191,7 @@ public sealed class ProfileService
         return new ProfileData(profileName, names)
         {
             ServiceNames = services,
-            AutoStopServices = services.Length > 0 && ReadFlag(servicesElement, "autoStop"),
+            AutoStopServices = ReadFlag(servicesElement, "autoStop"), // With no services: never ask, never stop any.
             HighPerformancePower = ReadFlag(servicesElement, "highPerformancePower")
         };
     }
@@ -225,7 +235,7 @@ public sealed class ProfileService
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
             .ToArray();
-        if (services.Length > 0 || profile.HighPerformancePower)
+        if (services.Length > 0 || profile.HighPerformancePower || profile.AutoStopServices)
         {
             document.Root!.Add(new XElement(ServicesName,
                 new XAttribute("autoStop", profile.AutoStopServices),
@@ -306,11 +316,20 @@ public sealed record AppSettings(string Theme, DateTime? LastUpdateCheckUtc, str
     /// <summary>The full first-time warning has been read and accepted.</summary>
     public bool BoostWarningAccepted { get; init; }
 
-    /// <summary>Game to start after a normal boost (see GameLauncher). Null for none.</summary>
+    /// <summary>Set by older versions: a game the normal one-click boost starts. Null for none.</summary>
     public string? GamePath { get; init; }
 
     /// <summary>Its name. Store links don't contain one.</summary>
     public string? GameTitle { get; init; }
+
+    /// <summary>The game last picked on the Boost page: empty for "Any game", null before the first pick.</summary>
+    public string? LastGameId { get; init; }
+
+    /// <summary>See AccentColor.</summary>
+    public string Accent { get; init; } = AccentColor.All[0].Id;
+
+    /// <summary>Ask Windows for administrator rights at every start.</summary>
+    public bool AlwaysAdmin { get; init; }
 
     public static AppSettings Default { get; } = new("Dark", null, null, null);
 }

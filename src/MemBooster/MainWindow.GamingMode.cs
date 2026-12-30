@@ -12,6 +12,7 @@ public sealed partial class MainWindow
 {
     private readonly HashSet<string> _selectedServiceKeys = new(StringComparer.OrdinalIgnoreCase);
     private bool _autoStopServices;
+    private bool _playAfterServices; // This step is the last question before a game starts.
     private bool _highPerformancePower;
     private Task<IReadOnlyList<RunningServiceInfo>>? _serviceScan;
 
@@ -29,17 +30,14 @@ public sealed partial class MainWindow
         });
     }
 
-    private async Task OpenGamingModeAsync(bool keepGame = false)
+    private async Task OpenGamingModeAsync(bool thenPlay = false)
     {
         if (_busyOperation)
         {
             return;
         }
 
-        if (!keepGame)
-        {
-            _playGame = null;
-        }
+        _playAfterServices = thenPlay;
 
         StartServiceScan();
         Results.ShowGamingModeOnly();
@@ -81,10 +79,9 @@ public sealed partial class MainWindow
                     return false;
                 }
 
-                await TurnOnGamingModeAsync(
+                return !await TurnOnGamingModeAsync(
                     new GamingModeChoice(saved, _selectedServiceKeys.ToArray(), offerPower && _highPerformancePower, AutoStop: true),
                     remember: false);
-                return false;
             }
 
             Results.ShowServiceChoices(running, _selectedServiceKeys, offerPower, _highPerformancePower, _autoStopServices);
@@ -98,7 +95,8 @@ public sealed partial class MainWindow
         }
     }
 
-    private async Task TurnOnGamingModeAsync(GamingModeChoice choice, bool remember)
+    /// <summary>False when it hit a problem that should be read before anything else happens.</summary>
+    private async Task<bool> TurnOnGamingModeAsync(GamingModeChoice choice, bool remember)
     {
         Results.SetServicesBusy("Turning on Gaming Mode...");
 
@@ -110,13 +108,13 @@ public sealed partial class MainWindow
 
         if (_isClosing)
         {
-            return;
+            return false;
         }
 
         if (_busyOperation)
         {
             Results.ShowServicesMessage("Mem-Booster is busy", "Nothing was changed. Try again from Settings > Gaming Mode services.");
-            return;
+            return false;
         }
 
         if (remember)
@@ -156,8 +154,7 @@ public sealed partial class MainWindow
                 summary += " High performance power plan on.";
             }
 
-            summary += " Nothing was disabled: restart Windows, or press Back to normal, to get your usual workstation back." +
-                       (remember && _selectedServiceKeys.Count > 0 ? " Use Profile > Save to keep this choice." : string.Empty);
+            summary += " Nothing was disabled: restart Windows, or press Back to normal, to get your usual workstation back.";
             if (notes.Count > 0)
             {
                 summary += "\n\n" + string.Join("\n", notes.Take(10));
@@ -165,11 +162,13 @@ public sealed partial class MainWindow
 
             var on = stopped > 0 || _powerPlanService.IsActive;
             Results.ShowServicesMessage(on ? "Gaming Mode is on. Game on!" : "Nothing changed", summary);
+            return true;
         }
         catch (Exception ex)
         {
             _loggerService.WriteServices("Gaming Mode failed: " + ex);
             Results.ShowServicesMessage("Gaming Mode hit a problem", ex.Message);
+            return false;
         }
         finally
         {
@@ -187,6 +186,7 @@ public sealed partial class MainWindow
         _selectedServiceKeys.UnionWith(choice.CatalogKeys);
         _highPerformancePower = choice.HighPerformancePower;
         _autoStopServices = choice.AutoStop;
+        SaveGamingModeChoice();
         UpdateSelectionSummary();
     }
 

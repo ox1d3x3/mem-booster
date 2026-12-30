@@ -25,6 +25,7 @@ public sealed partial class SettingsView : UserControl
 
     public event Action<SettingsCommand>? CommandRequested;
     public event Action? OptionsChanged;
+    public event Action<string>? AccentChanged;
 
     public SettingsView()
     {
@@ -34,6 +35,7 @@ public sealed partial class SettingsView : UserControl
     public bool ConfirmBoost => ConfirmSwitch.IsOn;
     public bool SmartClose => SmartSwitch.IsOn;
     public bool FastBoost => FastSwitch.IsOn;
+    public bool AlwaysAdmin => AdminSwitch.IsOn;
 
     public void Show(AppSettings settings, bool darkTheme, bool canRevert, string updateText)
     {
@@ -41,6 +43,7 @@ public sealed partial class SettingsView : UserControl
         ConfirmSwitch.IsOn = settings.ConfirmBoost;
         SmartSwitch.IsOn = settings.SmartClose;
         FastSwitch.IsOn = settings.FastBoost;
+        AdminSwitch.IsOn = settings.AlwaysAdmin;
         _loading = false;
         ThemeButton.Content = darkTheme ? "Light theme" : "Dark theme";
         RevertButton.IsEnabled = canRevert;
@@ -52,6 +55,14 @@ public sealed partial class SettingsView : UserControl
         if (!_loading)
         {
             OptionsChanged?.Invoke();
+        }
+    }
+
+    private void Accent_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string accent })
+        {
+            AccentChanged?.Invoke(accent);
         }
     }
 

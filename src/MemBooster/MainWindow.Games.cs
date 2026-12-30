@@ -1,286 +1,453 @@
 using MemBooster.Services;
-using MemBooster.Views;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace MemBooster;
 
-// The Games page: each game with its own apps and services, one click from desktop to match.
+// Step 1 on the Boost page: which game is being played, and the list of apps and services
+// that goes with it. "Any game" is the normal list; a game uses that too until it gets its own.
 public sealed partial class MainWindow
 {
+    private const string AnyGame = "Any game";
     private readonly GameLibrary _gameLibrary;
-    private GamesView? _gamesView;
-    private GameEntry? _playGame; // Picked with "Boost and play"; wins over the normal game.
-    private int _gamesVersion;
 
-    private string? GameTarget => _playGame?.Target ?? _settings.GamePath;
+    // What the picker shows, in order. Null is "Any game"; "Add a game..." comes after these.
+    private readonly List<GameEntry?> _gameChoices = new() { null };
+    private GameEntry? _game;
+    private bool _hasOwnList;
+    private bool _fillingGames;
+    private ListState _savedList = ListState.Empty;
 
-    /// <summary>The game the Results page offers, or null when there's none or it has moved.</summary>
-    private string? GameName =>
-        _playGame?.Name
-        ?? (GameLauncher.IsUsable(_settings.GamePath) ? _settings.GameTitle ?? GameLauncher.DisplayName(_settings.GamePath!) : null);
-
-    private GamesView GamesPage
+    /// <summary>A list as it was loaded or last saved, to tell whether it has been changed since.</summary>
+    private sealed record ListState(HashSet<string> Apps, HashSet<string> Services, bool AutoStop, bool Power)
     {
-        get
-        {
-            if (_gamesView is null)
-            {
-                _gamesView = new GamesView();
-                _gamesView.CommandRequested += async (game, command) => await RunGameCommandAsync(game, command);
-                _gamesView.AddRequested += async () => await AddGameAsync();
-                _gamesView.RefreshRequested += async () => await RefreshGamesAsync();
-            }
+        public static ListState Empty { get; } = new(new(), new(), false, false);
 
-            return _gamesView;
-        }
+        public bool Matches(ListState other) =>
+            AutoStop == other.AutoStop && Power == other.Power && Apps.SetEquals(other.Apps) && Services.SetEquals(other.Services);
     }
 
-    private void NavGames_Click(object sender, RoutedEventArgs e)
-    {
-        TickNav(NavGames);
-        ShowInHost(GamesPage);
-        _ = RefreshGamesAsync();
-    }
+    private ListState CurrentList() => new(
+        new(_selectedNames, StringComparer.OrdinalIgnoreCase),
+        new(_selectedServiceKeys, StringComparer.OrdinalIgnoreCase),
+        _autoStopServices,
+        _highPerformancePower);
 
-    // Nothing is looked up until the page is opened, so launch stays as fast as before.
-    private async Task RefreshGamesAsync()
+    private bool IsListChanged => !_savedList.Matches(CurrentList());
+
+    // ── The picker ──────────────────────────────────────────────────────────────
+
+    /// <summary>The game to open with: the one from a restart as administrator, or the last one picked.</summary>
+    private GameEntry? FindStartupGame(string[] arguments)
     {
-        var version = ++_gamesVersion;
-        var afterBoost = _settings.GamePath;
         try
         {
-            var rows = await Task.Run(() =>
+            if ((QuickBoost.GetGameId(arguments) ?? _settings.LastGameId) is { } id)
             {
-                var games = _gameLibrary.Merge(GameFinder.FindInstalled(_loggerService.Write));
+                return _gameLibrary.Find(id);
+            }
 
-                // A game chosen in an earlier version is only in the settings: list it too.
-                if (GameLauncher.IsUsable(afterBoost) && !GameLauncher.IsStoreLink(afterBoost) && games.All(g => !SameTarget(g.Target, afterBoost)))
+            // Chosen in a version from before games had their own lists.
+            if (GameLauncher.IsUsable(_settings.GamePath))
+            {
+                var known = _gameLibrary.LoadSaved().FirstOrDefault(g => SameTarget(g.Target, _settings.GamePath));
+                if (known is null && !GameLauncher.IsStoreLink(_settings.GamePath))
                 {
-                    _gameLibrary.Remember(GameLibrary.FromFile(afterBoost!));
-                    games = _gameLibrary.Merge(games.Where(g => !g.IsAddedByHand).ToList());
+                    known = GameLibrary.FromFile(_settings.GamePath!);
+                    _gameLibrary.Remember(known);
                 }
 
-                var result = games
-                    .Select(g => new GameRow(g, DescribeGame(g), _gameLibrary.HasProfile(g.Id), SameTarget(g.Target, afterBoost)))
-                    .ToList();
-                return result;
-            });
-
-            if (!_isClosing && version == _gamesVersion)
-            {
-                GamesPage.ShowGames(rows);
+                return known;
             }
         }
         catch (Exception ex)
         {
-            _loggerService.Write($"Games page failed: {ex}");
-            StatusTextBlock.Text = $"Couldn't list your games: {ex.Message}";
+            _loggerService.Write($"Last game couldn't be read: {ex.Message}");
         }
+
+        return null;
     }
 
     private static bool SameTarget(string a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    private string DescribeGame(GameEntry game)
+    // Reads a few small files, off the UI thread. The picker already shows the last game.
+    private async Task FindGamesAsync()
     {
         try
         {
-            return _gameLibrary.LoadProfile(game.Id) is { } own
-                ? $"Own profile: {own.ExecutableNames.Count()} app(s), {own.ServiceNames.Count} service(s)."
-                : "Uses what's ticked on the Boost page.";
+            var games = await Task.Run(() => _gameLibrary.Merge(GameFinder.FindInstalled(_loggerService.Write)));
+            if (_isClosing)
+            {
+                return;
+            }
+
+            _gameChoices.Clear();
+            _gameChoices.Add(null);
+            _gameChoices.AddRange(games);
+            if (_game is not null && games.All(g => g.Id != _game.Id))
+            {
+                _loggerService.Write($"{_game.Id} isn't installed any more.");
+                OpenGame(null);
+            }
+
+            FillGamePicker();
         }
         catch (Exception ex)
         {
-            _loggerService.Write($"Profile for {game.Id} couldn't be read: {ex.Message}");
-            return "Its own profile is damaged. Replace it from More.";
+            _loggerService.Write($"Finding games failed: {ex}");
         }
     }
 
-    private async Task RunGameCommandAsync(GameEntry game, GameCommand command)
+    private void FillGamePicker()
     {
+        _fillingGames = true;
         try
         {
-            switch (command)
+            if (_game is not null && _gameChoices.All(g => g?.Id != _game.Id))
             {
-                case GameCommand.BoostAndPlay:
-                    await BoostAndPlayAsync(game);
-                    return;
-                case GameCommand.PlayOnly:
-                    _playGame = game;
-                    await PlayAsync();
-                    return;
-                case GameCommand.SaveProfile:
-                    await SaveGameProfileAsync(game);
-                    break;
-                case GameCommand.ShowProfile:
-                    if (_gameLibrary.LoadProfile(game.Id) is { } own)
-                    {
-                        ApplyProfileGamingMode(own);
-                        SetSelection(own.ExecutableNames, game.Name);
-                        ShowSelectPage();
-                    }
-
-                    return;
-                case GameCommand.DeleteProfile:
-                    _gameLibrary.DeleteProfile(game.Id);
-                    StatusTextBlock.Text = $"{game.Name} now uses what's ticked on the Boost page.";
-                    break;
-                case GameCommand.CreateShortcut:
-                    await CreateGameShortcutAsync(game);
-                    break;
-                case GameCommand.ToggleAfterBoost:
-                    var turnOff = SameTarget(game.Target, _settings.GamePath);
-                    SetAfterBoostGame(turnOff ? null : game);
-                    StatusTextBlock.Text = turnOff
-                        ? "No game will be started after a normal boost."
-                        : $"After a normal boost, the Results page offers \"Play {game.Name}\". The one-click boost starts it by itself.";
-                    break;
-                case GameCommand.Remove:
-                    if (SameTarget(game.Target, _settings.GamePath))
-                    {
-                        SetAfterBoostGame(null);
-                    }
-
-                    _gameLibrary.Forget(game.Id);
-                    StatusTextBlock.Text = $"{game.Name} was taken off the list. The game itself wasn't touched.";
-                    break;
+                _gameChoices.Add(_game);
             }
 
-            await RefreshGamesAsync();
+            var names = _gameChoices.Select(g => g?.Name ?? AnyGame).Append("Add a game...").ToList();
+            if (!names.SequenceEqual(GamePicker.Items.OfType<string>()))
+            {
+                GamePicker.Items.Clear();
+                foreach (var name in names)
+                {
+                    GamePicker.Items.Add(name);
+                }
+            }
+
+            GamePicker.SelectedIndex = _gameChoices.FindIndex(g => g?.Id == _game?.Id);
+        }
+        finally
+        {
+            _fillingGames = false;
+        }
+    }
+
+    private async void GamePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        var index = GamePicker.SelectedIndex;
+        if (_fillingGames || index < 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.Yield(); // Let the picker finish closing before anything changes it.
+            if (_busyOperation)
+            {
+                FillGamePicker(); // Back to the current game.
+                StatusTextBlock.Text = "Mem-Booster is busy. Try again in a moment.";
+            }
+            else if (index == _gameChoices.Count)
+            {
+                FillGamePicker();
+                await AddGameAsync();
+            }
+            else
+            {
+                await SwitchGameAsync(_gameChoices[index]);
+            }
         }
         catch (Exception ex)
         {
-            _loggerService.Write($"Game {command} failed: {ex}");
+            _loggerService.Write($"Switching game failed: {ex}");
             await ShowMessageAsync("That didn't work", ex.Message);
         }
     }
 
-    private void SetAfterBoostGame(GameEntry? game)
+    private async Task SwitchGameAsync(GameEntry? game)
     {
-        _settings = _profileService.LoadSettings() with { GamePath = game?.Target, GameTitle = game?.Name };
+        if (game?.Id == _game?.Id)
+        {
+            return;
+        }
+
+        if (_selectedNames.Count > 0
+            && IsListChanged
+            && await ShowConfirmAsync(
+                "Save your changes?",
+                $"You changed what closes for {_game?.Name ?? AnyGame.ToLowerInvariant()}.",
+                "Save",
+                "Don't save"))
+        {
+            SaveCurrentList();
+        }
+
+        OpenGame(game);
+        FillGamePicker();
+        if (game is not null)
+        {
+            _gameLibrary.Remember(game); // So the next launch can show it before looking for games.
+        }
+
+        _settings = _profileService.LoadSettings() with { LastGameId = game?.Id ?? string.Empty };
         _profileService.SaveSettings(_settings);
         _ = RefreshGameReadyAsync(); // One check is about the chosen game.
     }
 
-    private async Task AddGameAsync()
+    // ── The list that goes with it ──────────────────────────────────────────────
+
+    /// <summary>Makes a game current and loads its list, or the normal one when it has none.</summary>
+    private void OpenGame(GameEntry? game)
     {
+        _game = game;
+        ProfileData? own = null;
+        var problem = string.Empty;
         try
         {
-            if (PickPath(NativeFileDialogService.ShowOpenGameDialog) is not { Length: > 0 } path)
-            {
-                return;
-            }
-
-            if (!GameLauncher.IsUsable(path))
-            {
-                await ShowMessageAsync("That can't be started", "Choose a game's .exe, or a shortcut to it (.lnk or .url).");
-                return;
-            }
-
-            _gameLibrary.Remember(GameLibrary.FromFile(path));
-            StatusTextBlock.Text = $"{GameLauncher.DisplayName(path)} added.";
-            await RefreshGamesAsync();
+            own = game is null ? null : _gameLibrary.LoadProfile(game.Id);
         }
         catch (Exception ex)
         {
-            _loggerService.Write($"Add game failed: {ex}");
-            await ShowMessageAsync("Couldn't add the game", ex.Message);
+            _loggerService.Write($"List for {game!.Id} couldn't be read: {ex.Message}");
+            problem = $" {game.Name}'s own list is damaged, so your normal list is shown.";
         }
+
+        _hasOwnList = own is not null;
+        ProfileData profile;
+        try
+        {
+            profile = own ?? _profileService.LoadLocalProfile();
+        }
+        catch (Exception ex)
+        {
+            // A damaged file must not stop the app from opening.
+            _loggerService.Write($"Saved profile couldn't be read: {ex.Message}");
+            profile = new ProfileData("Local", Array.Empty<string>());
+            problem = " Your saved list couldn't be read, so nothing is ticked.";
+        }
+
+        ApplyProfileGamingMode(profile);
+        SetSelection(profile.ExecutableNames, game?.Name ?? AnyGame);
+        _savedList = CurrentList();
+        StatusTextBlock.Text += problem;
+        UpdateListState();
     }
 
-    private async Task SaveGameProfileAsync(GameEntry game)
+    // One plain sentence about which list is on screen, and Save only when there's something to save.
+    private void UpdateListState()
+    {
+        var changed = IsListChanged;
+        ListStateText.Text = _game is null
+            ? changed ? "Changed, not saved." : "Your normal list, for any game."
+            : changed
+                ? "Changed, not saved."
+                : _hasOwnList ? "This game has its own list." : "Using your normal list.";
+        SaveListButton.Content = _game is null ? "Save list" : changed || _hasOwnList ? "Save for this game" : "Give it its own list";
+        SaveListButton.Visibility = _selectedNames.Count > 0 && (changed || (_game is not null && !_hasOwnList))
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        BoostButtonText.Text = _game is null ? "Boost" : "Boost and play";
+        PlayOnlyItem.Visibility = _game is null ? Visibility.Collapsed : Visibility.Visible;
+        ShortcutItem.Text = _game is null ? "Create one-click boost shortcut" : "Create one-click shortcut for this game";
+        DropOwnListItem.Visibility = _hasOwnList ? Visibility.Visible : Visibility.Collapsed;
+        RemoveGameItem.Visibility = _game is { IsAddedByHand: true } ? Visibility.Visible : Visibility.Collapsed;
+        StopStartingItem.Visibility = GameLauncher.IsUsable(_settings.GamePath) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private bool SaveCurrentList()
     {
         if (_selectedNames.Count == 0)
         {
-            await ShowMessageAsync("Choose the apps first", $"On the Boost page, tick the apps to close for {game.Name}. Then come back and press Set up.");
-            return;
+            StatusTextBlock.Text = "Nothing to save: tick at least one app first.";
+            return false;
         }
 
-        var services = _selectedServiceKeys.Count == 0
-            ? "\n\nNo services are chosen, so none will be stopped for this game. To add some, choose them in Settings > Gaming Mode services first."
-            : _autoStopServices
-                ? "\n\nIts services will be stopped without asking each time."
-                : "\n\nYou'll be asked about the services each time. To skip that, tick \"Do this after every boost without asking\" in Gaming Mode first.";
-        if (await ShowConfirmAsync(
-                $"Set up {game.Name}",
-                $"Use what's selected now for this game: {DescribeSelection()}.{services}",
-                "Save",
-                "Cancel"))
+        if (_game is null)
         {
-            _gameLibrary.SaveProfile(game, CurrentSelection(game.Name));
-            StatusTextBlock.Text = $"{game.Name} has its own profile: {DescribeSelection()}.";
+            _profileService.SaveLocalProfile(_selectedNames, _selectedServiceKeys, _autoStopServices, _highPerformancePower);
+        }
+        else
+        {
+            _gameLibrary.SaveProfile(_game, CurrentSelection(_game.Name));
+            _hasOwnList = true;
+        }
+
+        _savedList = CurrentList();
+        StatusTextBlock.Text = $"Saved for {_game?.Name ?? AnyGame.ToLowerInvariant()}: {DescribeSelection()}.";
+        UpdateListState();
+        return true;
+    }
+
+    /// <summary>
+    /// Keeps a Gaming Mode choice with the list it was made for, so it never has to be saved
+    /// by hand. Only the services change: unsaved ticks in the app list stay unsaved.
+    /// </summary>
+    private void SaveGamingModeChoice()
+    {
+        try
+        {
+            var stored = _hasOwnList && _game is not null ? _gameLibrary.LoadProfile(_game.Id) : _profileService.LoadLocalProfile();
+            if (stored is null || !stored.ExecutableNames.Any())
+            {
+                return; // Nothing saved yet; Save will take the services along.
+            }
+
+            if (_hasOwnList && _game is not null)
+            {
+                _gameLibrary.SaveProfile(_game, stored with
+                {
+                    ServiceNames = _selectedServiceKeys.ToArray(),
+                    AutoStopServices = _autoStopServices,
+                    HighPerformancePower = _highPerformancePower
+                });
+            }
+            else
+            {
+                _profileService.SaveLocalProfile(stored.ExecutableNames, _selectedServiceKeys, _autoStopServices, _highPerformancePower);
+            }
+
+            var now = CurrentList();
+            _savedList = _savedList with { Services = now.Services, AutoStop = now.AutoStop, Power = now.Power };
+            UpdateListState();
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Write($"Gaming Mode choice wasn't saved: {ex.Message}");
         }
     }
 
-    private async Task CreateGameShortcutAsync(GameEntry game)
+    private async void SaveListButton_Click(object sender, RoutedEventArgs e) => await TryAsync("Couldn't save the list", () =>
     {
-        var own = _gameLibrary.LoadProfile(game.Id);
-        var profile = own ?? _profileService.LoadLocalProfile();
-        var apps = profile.ExecutableNames.Count();
-        if (apps == 0)
+        SaveCurrentList();
+        return Task.CompletedTask;
+    });
+
+    // ── The More menu ───────────────────────────────────────────────────────────
+
+    private async Task TryAsync(string title, Func<Task> action)
+    {
+        try
         {
-            await ShowMessageAsync("Nothing to close yet", $"Press Set up for {game.Name} first, or save a profile on the Boost page.");
+            await action();
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Write($"{title}: {ex}");
+            await ShowMessageAsync(title, ex.Message);
+        }
+    }
+
+    private async void PlayOnlyItem_Click(object sender, RoutedEventArgs e) => await PlayAsync();
+
+    private async void ShortcutItem_Click(object sender, RoutedEventArgs e) => await TryAsync("Couldn't create the shortcut", CreateShortcutAsync);
+
+    private async void DropOwnListItem_Click(object sender, RoutedEventArgs e) => await TryAsync("That didn't work", async () =>
+    {
+        if (_game is { } game
+            && await ShowConfirmAsync("Use the normal list?", $"{game.Name}'s own list is deleted and it uses your normal list again.", "Delete its list", "Cancel"))
+        {
+            _gameLibrary.DeleteProfile(game.Id);
+            OpenGame(game);
+        }
+    });
+
+    private async void RemoveGameItem_Click(object sender, RoutedEventArgs e) => await TryAsync("That didn't work", async () =>
+    {
+        if (_game is { IsAddedByHand: true } game
+            && await ShowConfirmAsync($"Remove {game.Name}?", "It's taken out of this menu, with its own list if it has one. The game itself isn't touched.", "Remove", "Cancel"))
+        {
+            _gameLibrary.Forget(game.Id);
+            _gameChoices.RemoveAll(g => g?.Id == game.Id);
+            if (SameTarget(game.Target, _settings.GamePath))
+            {
+                ForgetNormalGame();
+            }
+
+            _savedList = CurrentList(); // Its changes went with it: nothing to ask about.
+            await SwitchGameAsync(null);
+            StatusTextBlock.Text = $"{game.Name} was removed from Mem-Booster.";
+        }
+    });
+
+    // Older versions could start one game after every normal boost. Games have their own
+    // shortcuts now, so this can only be switched off.
+    private void StopStartingItem_Click(object sender, RoutedEventArgs e)
+    {
+        ForgetNormalGame();
+        UpdateListState();
+        StatusTextBlock.Text = "\"Mem-Booster Boost\" on your desktop no longer starts a game.";
+    }
+
+    private void ForgetNormalGame()
+    {
+        _settings = _profileService.LoadSettings() with { GamePath = null, GameTitle = null };
+        _profileService.SaveSettings(_settings);
+    }
+
+    private async void FindGamesItem_Click(object sender, RoutedEventArgs e)
+    {
+        await FindGamesAsync();
+        StatusTextBlock.Text = $"{_gameChoices.Count - 1} game(s) in the list.";
+    }
+
+    private async Task AddGameAsync()
+    {
+        if (PickPath(NativeFileDialogService.ShowOpenGameDialog) is not { Length: > 0 } path)
+        {
             return;
         }
 
-        if (await ShowConfirmAsync(
-                $"One-click {game.Name}",
-                $"Puts a shortcut on your desktop. Opening it closes {apps} app(s) from {(own is null ? "your saved profile" : "this game's profile")} straight away, without asking, then starts the game. " +
-                "Save your work before using it.",
+        if (!GameLauncher.IsUsable(path))
+        {
+            await ShowMessageAsync("That can't be started", "Choose a game's .exe, or a shortcut to it (.lnk or .url).");
+            return;
+        }
+
+        var game = GameLibrary.FromFile(path);
+        _gameLibrary.Remember(game);
+        if (_gameChoices.All(g => g?.Id != game.Id))
+        {
+            _gameChoices.Add(game);
+        }
+
+        await SwitchGameAsync(game);
+        StatusTextBlock.Text = $"{game.Name} added.";
+    }
+
+    private async Task CreateShortcutAsync()
+    {
+        if (_selectedNames.Count == 0)
+        {
+            StatusTextBlock.Text = "Tick the apps you want closed first, then create the shortcut.";
+            return;
+        }
+
+        var services = _autoStopServices && _selectedServiceKeys.Count > 0
+            ? $" It also stops {_selectedServiceKeys.Count} service(s)."
+            : " It leaves services alone, because you haven't ticked \"Do this every time without asking\" for them.";
+        var start = _game is not null
+            ? $" Then it starts {_game.Name}."
+            : GameLauncher.IsUsable(_settings.GamePath) ? $" Then it starts {_settings.GameTitle ?? GameLauncher.DisplayName(_settings.GamePath!)}." : string.Empty;
+        if (!await ShowConfirmAsync(
+                "One-click shortcut",
+                $"Puts a shortcut on your desktop. Opening it closes {_selectedNames.Count} chosen app(s) straight away, without a window and without asking, so save your work before using it." +
+                services + start + (IsListChanged ? "\n\nYour changes to the list are saved too." : string.Empty),
                 "Create shortcut",
                 "Cancel"))
         {
-            _gameLibrary.Remember(game); // The shortcut looks the game up here.
-            await QuickBoost.CreateDesktopShortcutAsync(game);
-            StatusTextBlock.Text = $"Shortcut \"{QuickBoost.ShortcutName(game.Name)}\" is on your desktop.";
+            return;
         }
+
+        if (IsListChanged)
+        {
+            SaveCurrentList();
+        }
+
+        if (_game is not null)
+        {
+            _gameLibrary.Remember(_game); // The shortcut looks the game up here.
+        }
+
+        await QuickBoost.CreateDesktopShortcutAsync(_game);
+        StatusTextBlock.Text = $"Shortcut \"{QuickBoost.ShortcutName(_game?.Name)}\" is on your desktop.";
     }
 
-    // The same boost, confirmation and Gaming Mode step as the Boost button. The game starts
-    // by itself once there's nothing left to ask; otherwise Play waits on the Results page.
-    private async Task BoostAndPlayAsync(GameEntry game)
-    {
-        if (_busyOperation)
-        {
-            StatusTextBlock.Text = "Mem-Booster is busy. Try again in a moment.";
-            return;
-        }
-
-        var own = _gameLibrary.LoadProfile(game.Id);
-        if (own is null && _selectedNames.Count == 0)
-        {
-            await ShowMessageAsync("Choose the apps first", $"Tick the apps to close on the Boost page, or press Set up to give {game.Name} its own list.");
-            return;
-        }
-
-        if (own is not null)
-        {
-            ApplyProfileGamingMode(own);
-            SetSelection(own.ExecutableNames, game.Name);
-        }
-
-        await RefreshAppsAsync("Boost and play");
-        _playGame = game;
-        var run = await BoostAsync();
-        if (run == BoostRun.NotDone)
-        {
-            _playGame = null;
-            return;
-        }
-
-        if (run == BoostRun.NothingRunning)
-        {
-            StartServiceScan();
-            Results.ShowGamingModeOnly();
-            ShowResultsPage();
-        }
-
-        // A game set up without services or power has already answered the Gaming Mode question.
-        var skipServices = own is { ServiceNames.Count: 0, HighPerformancePower: false };
-        if (skipServices || !await ShowGamingModeStepAsync(allowAutomatic: true))
-        {
-            await PlayAsync();
-        }
-    }
+    // ── Playing ─────────────────────────────────────────────────────────────────
 
     // Start the game, then get out of its way: nothing of Mem-Booster stays in memory.
     private async Task PlayAsync()
@@ -291,18 +458,19 @@ public sealed partial class MainWindow
             await Task.Delay(100);
         }
 
-        if (_busyOperation || _isClosing)
+        if (_busyOperation || _isClosing || _game is not { } game)
         {
             return;
         }
 
-        if (GameLauncher.Launch(GameTarget) is { } problem)
+        if (GameLauncher.Launch(game.Target) is { } problem)
         {
+            _loggerService.Write($"Game not started: {game.Id}: {problem}");
             await ShowMessageAsync("Couldn't start the game", problem);
             return;
         }
 
-        _loggerService.Write($"Game started: {GameName}");
+        _loggerService.Write($"Game started: {game.Id} ({game.Name})");
         Close();
     }
 }

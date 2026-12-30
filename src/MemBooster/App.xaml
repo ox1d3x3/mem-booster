@@ -8,37 +8,116 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Brand colours, and the primary (green) button with its hover and pressed states. -->
+            <!-- Neutral greys, and one accent colour. The accent brushes, including the ones Windows'
+                 own ticks, switches and buttons use, are repainted from Services/AccentColor.cs. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="MbWindowBrush" Color="#0B0F14" />
-                    <SolidColorBrush x:Key="MbCardBrush" Color="#121821" />
-                    <SolidColorBrush x:Key="MbCardStrokeBrush" Color="#1F2935" />
-                    <SolidColorBrush x:Key="MbHoverBrush" Color="#1A222D" />
-                    <SolidColorBrush x:Key="MbAccentBrush" Color="#2EE59D" />
-                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#0F7A43" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#128A4D" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#0C6437" />
+                    <SolidColorBrush x:Key="MbWindowBrush" Color="#141416" />
+                    <SolidColorBrush x:Key="MbCardBrush" Color="#1C1C1F" />
+                    <SolidColorBrush x:Key="MbCardStrokeBrush" Color="#2B2B30" />
+                    <SolidColorBrush x:Key="MbHoverBrush" Color="#26262B" />
+                    <SolidColorBrush x:Key="MbAccentBrush" Color="#4C9AFF" />
+                    <SolidColorBrush x:Key="MbSelectedRowBrush" Color="#4C9AFF" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#4C9AFF" />
+                    <SolidColorBrush x:Key="ProgressBarForeground" Color="#4C9AFF" />
+                    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#4C9AFF" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#4C9AFF" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#4C9AFF" />
+                    <SolidColorBrush x:Key="MbTickBrush" Color="#2563EB" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#2563EB" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="#2563EB" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2563EB" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2563EB" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#1D4FC0" />
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="White" />
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White" />
-                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#DDFFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="White" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="White" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="White" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="White" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="White" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="MbWindowBrush" Color="#EEF1F4" />
+                    <SolidColorBrush x:Key="MbWindowBrush" Color="#F4F4F6" />
                     <SolidColorBrush x:Key="MbCardBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="MbCardStrokeBrush" Color="#DCE1E7" />
-                    <SolidColorBrush x:Key="MbHoverBrush" Color="#E2E7EC" />
-                    <SolidColorBrush x:Key="MbAccentBrush" Color="#0B7A4B" />
-                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#0F7A43" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#128A4D" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#0C6437" />
+                    <SolidColorBrush x:Key="MbCardStrokeBrush" Color="#E2E2E7" />
+                    <SolidColorBrush x:Key="MbHoverBrush" Color="#E9E9ED" />
+                    <SolidColorBrush x:Key="MbAccentBrush" Color="#1D5FD6" />
+                    <SolidColorBrush x:Key="MbSelectedRowBrush" Color="#1D5FD6" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#1D5FD6" />
+                    <SolidColorBrush x:Key="ProgressBarForeground" Color="#1D5FD6" />
+                    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#1D5FD6" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#1D5FD6" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#1D5FD6" />
+                    <SolidColorBrush x:Key="MbTickBrush" Color="#2563EB" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#2563EB" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="#2563EB" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="#2563EB" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2563EB" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2563EB" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#1D4FC0" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#3069EC" />
+                    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#1D4FC0" />
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="White" />
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White" />
-                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#DDFFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="White" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="White" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="White" />
+                    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="White" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="White" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="White" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
-
-            <SolidColorBrush x:Key="MbSelectedRowBrush" Color="#22C55E" />
 
             <Style x:Key="MbCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource MbCardBrush}" />
@@ -54,7 +133,7 @@
 
             <Style x:Key="MbValueStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
-                <Setter Property="FontSize" Value="24" />
+                <Setter Property="FontSize" Value="22" />
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Style>
 

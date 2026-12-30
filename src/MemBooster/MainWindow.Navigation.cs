@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace MemBooster;
 
-// The side bar: Boost (the app list or its results), Games, Game Ready and Settings. Every page
+// The side bar: Boost (the app list or its results), Game Ready and Settings. Every page
 // but the first is created the first time it's opened, and all share one host.
 public sealed partial class MainWindow
 {
@@ -21,6 +21,7 @@ public sealed partial class MainWindow
             {
                 _settingsView = new SettingsView();
                 _settingsView.OptionsChanged += SaveBoostOptions;
+                _settingsView.AccentChanged += SetAccent;
                 _settingsView.CommandRequested += async command => await RunSettingsCommandAsync(command);
             }
 
@@ -62,7 +63,7 @@ public sealed partial class MainWindow
 
     private void TickNav(RadioButton open)
     {
-        foreach (var item in new[] { NavBoost, NavGames, NavGameReady, NavSettings })
+        foreach (var item in new[] { NavBoost, NavGameReady, NavSettings })
         {
             item.IsChecked = ReferenceEquals(item, open);
         }
@@ -71,7 +72,7 @@ public sealed partial class MainWindow
     private void ShowResultsPage()
     {
         _resultsOpen = true;
-        Results.SetGame(GameName);
+        Results.SetGame(_playAfterServices ? _game?.Name : null);
         TickNav(NavBoost);
         ShowInHost(Results);
     }
@@ -113,8 +114,6 @@ public sealed partial class MainWindow
     }
 
     private void NavGameReady_Click(object sender, RoutedEventArgs e) => OpenGameReady();
-
-    private void ReadyCard_Click(object sender, RoutedEventArgs e) => OpenGameReady();
 
     private void OpenGameReady()
     {

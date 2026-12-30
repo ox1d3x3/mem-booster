@@ -78,6 +78,7 @@ public sealed class ServiceControlService
         new("FoxitReaderUpdateService", "Foxit Reader Update", "Foxit background updater.", ServiceTier.Recommended),
         new("SystemUsageReportSvc_QUEENCREEK", "Intel System Usage Report", "Intel usage telemetry.", ServiceTier.Recommended),
         new("ESRV_SVC_QUEENCREEK", "Intel Energy Server", "Intel usage telemetry.", ServiceTier.Recommended),
+        new("AUEPLauncher", "AMD User Experience Program", "Uploads AMD usage data.", ServiceTier.Recommended),
         new("HpTouchpointAnalyticsService", "HP Insights Analytics", "HP telemetry.", ServiceTier.Recommended),
         new("DDVDataCollector", "Dell Data Vault Collector", "Dell telemetry.", ServiceTier.Recommended),
         new("DDVRulesProcessor", "Dell Data Vault Processor", "Dell telemetry.", ServiceTier.Recommended),

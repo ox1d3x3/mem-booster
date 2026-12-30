@@ -25,7 +25,14 @@ public sealed partial class MainWindow
         try
         {
             _profileService.SaveHandover(CurrentSelection("Current selection"));
-            if (AdminService.RelaunchAsAdministrator(extraArguments.Prepend(ResumeArgument).ToArray()))
+            var arguments = extraArguments.Prepend(ResumeArgument).ToList();
+            if (_game is { } game)
+            {
+                _gameLibrary.Remember(game);
+                arguments.AddRange([QuickBoost.GameArgument, game.Id]);
+            }
+
+            if (AdminService.RelaunchAsAdministrator(arguments.ToArray()))
             {
                 Close();
             }
@@ -57,6 +64,40 @@ public sealed partial class MainWindow
         ApplyTheme(theme);
     }
 
+    // The accent brushes in App.xaml are repainted in place, so everything using them follows
+    // at once: no restart and no reloaded pages.
+    private static void ApplyAccent(string id)
+    {
+        var accent = AccentColor.Find(id);
+        foreach (var dark in new[] { true, false })
+        {
+            if (!Application.Current.Resources.ThemeDictionaries.TryGetValue(dark ? "Dark" : "Light", out var found)
+                || found is not ResourceDictionary theme)
+            {
+                continue;
+            }
+
+            foreach (var (key, color) in accent.Brushes(dark))
+            {
+                if (theme.TryGetValue(key, out var value) && value is SolidColorBrush brush)
+                {
+                    brush.Color = ToColor(color);
+                }
+            }
+        }
+    }
+
+    private static Windows.UI.Color ToColor(uint rgb) =>
+        Windows.UI.Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+
+    private void SetAccent(string id)
+    {
+        _settings = _profileService.LoadSettings() with { Accent = AccentColor.Find(id).Id };
+        _profileService.SaveSettings(_settings);
+        ApplyAccent(_settings.Accent);
+        RefreshMemory(); // Its bar uses the accent while memory is comfortable.
+    }
+
     // Must match MbWindowBrush in App.xaml: Windows draws the caption buttons itself.
     private void ApplyTitleBarTheme()
     {
@@ -66,10 +107,10 @@ public sealed partial class MainWindow
         }
 
         static Windows.UI.Color Rgb(byte r, byte g, byte b) => Windows.UI.Color.FromArgb(255, r, g, b);
-        var background = _isDarkTheme ? Rgb(0x0B, 0x0F, 0x14) : Rgb(0xEE, 0xF1, 0xF4);
+        var background = _isDarkTheme ? Rgb(0x14, 0x14, 0x16) : Rgb(0xF4, 0xF4, 0xF6);
         var foreground = _isDarkTheme ? Rgb(0xFF, 0xFF, 0xFF) : Rgb(0x1A, 0x1A, 0x1A);
         var muted = Rgb(0x8A, 0x8A, 0x8A);
-        var hover = _isDarkTheme ? Rgb(0x1C, 0x24, 0x2E) : Rgb(0xDC, 0xE1, 0xE7);
+        var hover = _isDarkTheme ? Rgb(0x26, 0x26, 0x2B) : Rgb(0xE2, 0xE2, 0xE7);
 
         var bar = AppWindow.TitleBar;
         bar.BackgroundColor = background;

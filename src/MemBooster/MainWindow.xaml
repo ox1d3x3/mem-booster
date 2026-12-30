@@ -59,7 +59,7 @@
             <Grid x:Name="TitleBarArea" Grid.ColumnSpan="2" Background="Transparent">
                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="Mem-Booster" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontWeight="SemiBold"/>
-                    <TextBlock Text="by Ox1d3x3" Foreground="{ThemeResource MbAccentBrush}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="by Ox1d3x3" Style="{StaticResource MbLabelStyle}" VerticalAlignment="Center"/>
                     <TextBlock x:Name="VersionTextBlock" Style="{StaticResource MbLabelStyle}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Grid>
@@ -68,14 +68,14 @@
                  opening its page; MainWindow.Navigation keeps one ticked. -->
             <StackPanel x:Name="NavPanel" Grid.Row="1" Grid.RowSpan="3" Spacing="6" Margin="0,4,0,0">
                 <Grid Width="52" Height="52" Margin="0,0,0,10">
-                    <Image Width="44" Height="44" Stretch="Uniform">
-                        <!-- Decoded at display size, not the full 512px source. -->
-                        <Image.Source>
-                            <BitmapImage UriSource="Assets/mem-booster-logo.png"
-                                         DecodePixelWidth="44"
-                                         DecodePixelType="Logical"/>
-                        </Image.Source>
-                    </Image>
+                    <!-- The logo as a drawing, so it follows the accent colour. -->
+                    <Viewbox Width="44" Height="44">
+                        <Grid Width="960" Height="960">
+                            <Border Background="#26262B" CornerRadius="224"/>
+                            <Path Data="M148,752 V208 H294 L480,468 L666,208 H812 V752 H668 V446 L480,568 L292,446 V752 Z" Fill="{ThemeResource MbAccentBrush}"/>
+                            <Path Data="M564,144 L340,524 H468 L408,828 L632,424 H504 Z" Fill="White" Stroke="#26262B" StrokeThickness="34" StrokeLineJoin="Round"/>
+                        </Grid>
+                    </Viewbox>
                     <Border x:Name="LogoPulseRing"
                             CornerRadius="13"
                             BorderBrush="{ThemeResource MbAccentBrush}"
@@ -88,15 +88,13 @@
                         <TextBlock Text="Boost" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </RadioButton>
-                <RadioButton x:Name="NavGames" GroupName="NavGames" Style="{StaticResource MbNavButtonStyle}" Click="NavGames_Click" AutomationProperties.Name="Games">
-                    <StackPanel Spacing="4">
-                        <FontIcon Glyph="&#xE7FC;" FontSize="18"/>
-                        <TextBlock Text="Games" FontSize="11" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </RadioButton>
                 <RadioButton x:Name="NavGameReady" GroupName="NavGameReady" Style="{StaticResource MbNavButtonStyle}" Click="NavGameReady_Click" AutomationProperties.Name="Game Ready">
                     <StackPanel Spacing="4">
-                        <FontIcon Glyph="&#xE9D9;" FontSize="18"/>
+                        <Grid>
+                            <FontIcon Glyph="&#xE9D9;" FontSize="18"/>
+                            <!-- Something on that page can still be improved. -->
+                            <Ellipse x:Name="ReadyDot" Width="8" Height="8" Fill="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="22,0,0,0" Visibility="Collapsed"/>
+                        </Grid>
                         <TextBlock Text="Game Ready" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </RadioButton>
@@ -160,76 +158,81 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="5*"/>
-                        <ColumnDefinition Width="5*"/>
-                        <ColumnDefinition Width="4*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource MbCardStyle}" Padding="20,16">
+                    <Grid ColumnSpacing="28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="380"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <Border Style="{StaticResource MbCardStyle}" Padding="18,14">
-                        <StackPanel VerticalAlignment="Center" Spacing="6">
-                            <TextBlock Text="Memory in use" Style="{StaticResource MbLabelStyle}"/>
-                            <TextBlock x:Name="MemoryTextBlock" Text="..." Style="{StaticResource MbValueStyle}" FontSize="20" TextTrimming="CharacterEllipsis"/>
-                            <Grid Height="6">
-                                <Border Background="{ThemeResource MbCardStrokeBrush}" CornerRadius="3"/>
-                                <Border x:Name="MemoryBarFill"
-                                        Background="{ThemeResource MbAccentBrush}"
-                                        CornerRadius="3"
-                                        RenderTransformOrigin="0,0.5">
-                                    <Border.RenderTransform>
-                                        <ScaleTransform x:Name="MemoryBarScale" ScaleX="0"/>
-                                    </Border.RenderTransform>
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Width="20" Height="20" CornerRadius="10" Background="{ThemeResource MbHoverBrush}">
+                                    <TextBlock Text="1" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
+                                <TextBlock Text="What are you playing?" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="GamePicker"
+                                          HorizontalAlignment="Stretch"
+                                          SelectionChanged="GamePicker_SelectionChanged"
+                                          AutomationProperties.Name="What are you playing?"/>
+                                <DropDownButton Grid.Column="1" Content="More">
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem x:Name="PlayOnlyItem" Text="Play without boosting" Click="PlayOnlyItem_Click"/>
+                                            <MenuFlyoutItem x:Name="ShortcutItem" Text="Create one-click boost shortcut" Click="ShortcutItem_Click"/>
+                                            <MenuFlyoutItem x:Name="DropOwnListItem" Text="Go back to the normal list" Click="DropOwnListItem_Click"/>
+                                            <MenuFlyoutItem x:Name="RemoveGameItem" Text="Remove this game" Click="RemoveGameItem_Click"/>
+                                            <MenuFlyoutItem x:Name="StopStartingItem" Text="Don't start a game from the normal shortcut" Click="StopStartingItem_Click"/>
+                                            <MenuFlyoutSeparator/>
+                                            <MenuFlyoutItem Text="Look for games again" Click="FindGamesItem_Click"/>
+                                            <MenuFlyoutItem Text="Load a list from a file..." Click="LoadXmlButton_Click"/>
+                                            <MenuFlyoutItem Text="Save this list to a file..." Click="ExportXmlButton_Click"/>
+                                        </MenuFlyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
                             </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8" Height="20">
+                                <TextBlock x:Name="ListStateText" Style="{StaticResource MbLabelStyle}" VerticalAlignment="Center"/>
+                                <HyperlinkButton x:Name="SaveListButton" Padding="0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Click="SaveListButton_Click"/>
+                            </StackPanel>
                         </StackPanel>
-                    </Border>
 
-                    <Border Grid.Column="1" Style="{StaticResource MbCardStyle}" Padding="18,14">
-                        <StackPanel VerticalAlignment="Center" Spacing="6">
-                            <TextBlock Text="Your selection can free" Style="{StaticResource MbLabelStyle}"/>
+                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Width="20" Height="20" CornerRadius="10" Background="{ThemeResource MbHoverBrush}">
+                                    <TextBlock Text="2" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Check what closes" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock x:Name="ReclaimTextBlock"
-                                       Text="0 MB"
                                        Style="{StaticResource MbValueStyle}"
-                                       ToolTipService.ToolTip="Memory used by your selected apps right now. Apps that come straight back when closed aren't counted."/>
-                            <TextBlock x:Name="SelectionTextBlock"
-                                       Style="{StaticResource MbLabelStyle}"
-                                       TextTrimming="CharacterEllipsis"/>
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTipService.ToolTip="Ticked apps that are running, and the memory they use. Apps that come straight back when closed aren't counted in the memory."/>
+                            <TextBlock x:Name="SelectionTextBlock" Style="{StaticResource MbLabelStyle}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                    </Border>
 
-                    <Button Grid.Column="2"
-                            Click="ReadyCard_Click"
-                            Background="{ThemeResource MbCardBrush}"
-                            BorderBrush="{ThemeResource MbCardStrokeBrush}"
-                            CornerRadius="12"
-                            Padding="18,14"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            HorizontalContentAlignment="Left"
-                            AutomationProperties.Name="Open Game Ready"
-                            ToolTipService.ToolTip="Screen, memory, power and Windows settings that affect your frame rate">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Game Ready checks" Style="{StaticResource MbLabelStyle}"/>
-                            <TextBlock x:Name="ReadyTextBlock" Text="..." Style="{StaticResource MbValueStyle}"/>
-                            <TextBlock x:Name="ReadyHintTextBlock" Text="Checking this PC" Style="{StaticResource MbLabelStyle}"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button x:Name="BoostButton"
-                            Grid.Column="3"
-                            Style="{StaticResource MbPrimaryButtonStyle}"
-                            Click="BoostButton_Click"
-                            CornerRadius="12"
-                            Padding="44,16"
-                            VerticalAlignment="Stretch">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <FontIcon Glyph="&#xE945;" FontSize="22"/>
-                            <TextBlock Text="Boost" FontSize="22"/>
-                        </StackPanel>
-                    </Button>
-                </Grid>
+                        <Button x:Name="BoostButton"
+                                Grid.Column="2"
+                                Style="{StaticResource MbPrimaryButtonStyle}"
+                                Click="BoostButton_Click"
+                                CornerRadius="10"
+                                MinWidth="230"
+                                Padding="32,16"
+                                VerticalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE945;" FontSize="20"/>
+                                <TextBlock x:Name="BoostButtonText" Text="Boost" FontSize="20"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
 
                 <Grid Grid.Row="1" ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
@@ -238,35 +241,23 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="SearchBox"
-                             MaxWidth="460"
                              HorizontalAlignment="Stretch"
                              PlaceholderText="Search by app, file or publisher"
                              TextChanged="SearchBox_TextChanged"/>
-                    <ToggleButton x:Name="SelectedOnlyToggle"
-                                  Grid.Column="1"
-                                  Content="Selected only"
-                                  Click="SelectedOnlyToggle_Click"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0">
+                        <TextBlock Text="Quick pick" Style="{StaticResource MbLabelStyle}" VerticalAlignment="Center"/>
+                        <Button Content="Safe" Click="SelectRecommendedButton_Click" ToolTipService.ToolTip="Tick common background apps"/>
+                        <Button Content="Extreme" Click="ExtremeSelectButton_Click" ToolTipService.ToolTip="Also ticks browsers, Office helpers, cloud sync and dev tools"/>
+                        <Button Content="Aggressive" Click="AggressiveSelectButton_Click" ToolTipService.ToolTip="Ticks the most, for a focused session"/>
+                        <Button Content="None" Click="ClearSelectionButton_Click" ToolTipService.ToolTip="Untick everything"/>
+                    </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                         <Button x:Name="FindHogsButton"
                                 Content="Find hogs"
                                 MinWidth="100"
                                 Click="FindHogsButton_Click"
                                 ToolTipService.ToolTip="Watches for 10 seconds, then puts the apps using the most processor, graphics card and data on top"/>
-                        <Button Content="Safe" Click="SelectRecommendedButton_Click" ToolTipService.ToolTip="Tick common background apps"/>
-                        <Button Content="Extreme" Click="ExtremeSelectButton_Click" ToolTipService.ToolTip="Also ticks browsers, Office helpers, cloud sync and dev tools"/>
-                        <Button Content="Aggressive" Click="AggressiveSelectButton_Click" ToolTipService.ToolTip="Ticks the most, for a focused session"/>
-                        <Button Content="Clear" Click="ClearSelectionButton_Click" ToolTipService.ToolTip="Untick everything"/>
-                        <DropDownButton Content="Profile">
-                            <DropDownButton.Flyout>
-                                <MenuFlyout>
-                                    <MenuFlyoutItem Text="Save current profile" Click="SaveLocalButton_Click"/>
-                                    <MenuFlyoutItem Text="Create one-click boost shortcut" Click="CreateShortcutButton_Click"/>
-                                    <MenuFlyoutSeparator/>
-                                    <MenuFlyoutItem Text="Load XML..." Click="LoadXmlButton_Click"/>
-                                    <MenuFlyoutItem Text="Export XML..." Click="ExportXmlButton_Click"/>
-                                </MenuFlyout>
-                            </DropDownButton.Flyout>
-                        </DropDownButton>
+                        <ToggleButton x:Name="SelectedOnlyToggle" Content="Ticked only" Click="SelectedOnlyToggle_Click"/>
                         <Button Click="RefreshButton_Click" AutomationProperties.Name="Refresh" ToolTipService.ToolTip="Scan running apps again">
                             <FontIcon Glyph="&#xE72C;" FontSize="16"/>
                         </Button>
@@ -328,7 +319,7 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="models:ProcessGroup">
                                     <Grid AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
-                                        <Border Background="{StaticResource MbSelectedRowBrush}"
+                                        <Border Background="{ThemeResource MbSelectedRowBrush}"
                                                 Opacity="{x:Bind SelectionOpacity, Mode=OneWay}"
                                                 CornerRadius="6"/>
                                         <Grid Padding="12,7,16,7" ColumnSpacing="12" Opacity="{x:Bind RowOpacity, Mode=OneWay}">
@@ -341,17 +332,16 @@
                                                 <ColumnDefinition Width="110"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Width="20"
-                                                    Height="20"
-                                                    CornerRadius="5"
-                                                    BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                                    BorderThickness="1"
-                                                    VerticalAlignment="Center">
-                                                <FontIcon Glyph="&#xE73E;"
-                                                          FontSize="13"
-                                                          Foreground="{ThemeResource MbAccentBrush}"
-                                                          Opacity="{x:Bind CheckOpacity, Mode=OneWay}"/>
-                                            </Border>
+                                            <Grid Width="20" Height="20" VerticalAlignment="Center">
+                                                <Border CornerRadius="5"
+                                                        BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                                        BorderThickness="1"/>
+                                                <Border CornerRadius="5"
+                                                        Background="{ThemeResource MbTickBrush}"
+                                                        Opacity="{x:Bind CheckOpacity, Mode=OneWay}">
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="White"/>
+                                                </Border>
+                                            </Grid>
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}"
@@ -418,12 +408,20 @@
                              Maximum="100"
                              VerticalAlignment="Center"
                              Visibility="Collapsed"/>
-                <TextBlock Grid.Column="2"
-                           Text="Closes itself after 15 min unused"
-                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                           FontSize="11"
-                           VerticalAlignment="Center"
-                           ToolTipService.ToolTip="Mem-Booster is meant to run once: boost, then close it. If it's left open and not used for 15 minutes it closes itself quietly, never during a boost. Gaming Mode stays on; restart Windows or press Back to normal to end it."/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock x:Name="MemoryTextBlock" Style="{StaticResource MbLabelStyle}" VerticalAlignment="Center"/>
+                    <Grid Width="110" Height="5" VerticalAlignment="Center">
+                        <Border Background="{ThemeResource MbCardStrokeBrush}" CornerRadius="2.5"/>
+                        <Border x:Name="MemoryBarFill"
+                                Background="{ThemeResource MbAccentBrush}"
+                                CornerRadius="2.5"
+                                RenderTransformOrigin="0,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="MemoryBarScale" ScaleX="0"/>
+                            </Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                </StackPanel>
             </Grid>
         </Grid>
     </Border>

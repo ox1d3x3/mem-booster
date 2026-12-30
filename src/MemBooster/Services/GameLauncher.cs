@@ -42,7 +42,7 @@ public static partial class GameLauncher
     {
         if (!IsUsable(path))
         {
-            return "The game or shortcut has moved or been deleted. Add it again on the Games page.";
+            return "The game or shortcut has moved or been deleted. Add it again in the game menu on the Boost page.";
         }
 
         try

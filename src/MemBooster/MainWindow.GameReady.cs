@@ -1,5 +1,6 @@
 using MemBooster.Services;
 using MemBooster.Views;
+using Microsoft.UI.Xaml;
 using Windows.System;
 
 namespace MemBooster;
@@ -41,7 +42,7 @@ public sealed partial class MainWindow
         var version = ++_checkVersion;
         try
         {
-            var gamePath = _settings.GamePath;
+            var gamePath = _game?.Target;
             var facts = await Task.Run(() => GameReadyProbe.Read(gamePath, _loggerService.Write));
             var services = _serviceScan is null ? [] : await _serviceScan;
             if (_isClosing || version != _checkVersion)
@@ -51,16 +52,12 @@ public sealed partial class MainWindow
 
             _checks = GameReadyRules.Evaluate(facts, services.Count(s => s.Candidate.Tier == ServiceTier.Recommended));
             var improve = _checks.Count(c => c.Level == GameReadyLevel.Improve);
-            var good = _checks.Count(c => c.Level == GameReadyLevel.Good);
-            ReadyTextBlock.Text = $"{good} of {good + improve}";
-            ReadyHintTextBlock.Text = improve == 0 ? "Ready for a match" : improve == 1 ? "1 fix can help" : $"{improve} fixes can help";
+            ReadyDot.Visibility = improve > 0 ? Visibility.Visible : Visibility.Collapsed;
             _gameReady?.ShowChecks(_checks, _deviceOptimizationService.HasActiveState());
             _loggerService.Write("Game Ready: " + string.Join("; ", _checks.Select(c => $"[{c.Level}] {c.Title}: {c.Found}")));
         }
         catch (Exception ex)
         {
-            ReadyTextBlock.Text = "-";
-            ReadyHintTextBlock.Text = "Couldn't check";
             _loggerService.Write($"Game Ready check failed: {ex}");
         }
     }

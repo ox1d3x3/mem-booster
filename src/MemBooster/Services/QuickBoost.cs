@@ -14,7 +14,7 @@ public static class QuickBoost
 {
     public const string Argument = "--boost";
     public const string GameArgument = "--game";
-    private const string ElevationTriedArgument = "--no-elevate";
+    internal const string ElevationTriedArgument = "--no-elevate";
 
     public static bool IsRequested(string[] args) =>
         args.Any(a => string.Equals(a, Argument, StringComparison.OrdinalIgnoreCase));
@@ -39,7 +39,7 @@ public static class QuickBoost
             var game = gameId is null ? null : library.Find(gameId);
             if (gameId is not null && game is null)
             {
-                Notify("This shortcut's game isn't in Mem-Booster any more, so nothing was closed.\n\nOpen Mem-Booster and create the shortcut again on the Games page.");
+                Notify("This shortcut's game isn't in Mem-Booster any more, so nothing was closed.\n\nOpen Mem-Booster and pick the game and create the shortcut again.");
                 return 2;
             }
 
@@ -47,7 +47,7 @@ public static class QuickBoost
             var selected = profile.ExecutableNames.ToArray();
             if (selected.Length == 0)
             {
-                Notify("There's no saved profile yet.\n\nOpen Mem-Booster, tick the apps you want closed, then choose Profile > Save.");
+                Notify("There's no saved profile yet.\n\nOpen Mem-Booster, tick the apps you want closed, then press Save list.");
                 return 2;
             }
 

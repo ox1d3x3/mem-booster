@@ -1,6 +1,6 @@
 # Builds Mem-Booster on real Windows for every push: tests, publish, then open the app to
 # prove it starts. Download the result from the run's page under "Artifacts".
-# Pushing a tag such as v0.11.0 also creates a draft release with the zip attached.
+# Pushing a tag such as v0.12.0 also creates a draft release with the zip attached.
 name: Build
 
 on:

@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml;
 namespace MemBooster;
 
 /// <summary>
-/// One window: Boost (select, boost, results with Gaming Mode), Games, Game Ready and
+/// One window: Boost (select, boost, results with Gaming Mode), Game Ready and
 /// Settings. Split by job: Navigation, Apps (list and selection), Hogs, Boost, GamingMode, GameReady, Games,
 /// Profiles, Tools, Dialogs and Lifetime. The boost itself lives in <see cref="BoostEngine"/>, without any UI.
 /// </summary>
@@ -42,6 +42,8 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
+        _settings = _profileService.LoadSettings();
+        ApplyAccent(_settings.Accent); // Before any control is created, so nothing is drawn twice.
         InitializeComponent();
         Title = $"Mem-Booster by {AppInfo.Author} v{AppInfo.Version}";
 
@@ -54,18 +56,16 @@ public sealed partial class MainWindow : Window
         _respawnTracker = new RespawnTracker(_appDataDirectory);
         _gameLibrary = new GameLibrary(_profileService);
         _boostEngine = new BoostEngine(_processService, _serviceControlService, _loggerService);
-        _settings = _profileService.LoadSettings();
-
         PrepareWindow();
         ApplyTheme(_settings.Theme);
         ApplyAdminState();
         ProcessesList.ItemsSource = ProcessGroups;
 
         var arguments = Environment.GetCommandLineArgs();
+        _game = FindStartupGame(arguments);
         LoadStartupSelection(resume: arguments.Contains(ResumeArgument, StringComparer.OrdinalIgnoreCase));
 
-        // Restarted as administrator halfway through "Boost and play".
-        _playGame = QuickBoost.GetGameId(arguments) is { } gameId ? _gameLibrary.Find(gameId) : null;
+        FillGamePicker();
 
         var openGamingMode = arguments.Contains(GamingModeArgument, StringComparer.OrdinalIgnoreCase);
         RootGrid.Loaded += async (_, _) => await StartAsync(openGamingMode);
@@ -93,6 +93,7 @@ public sealed partial class MainWindow : Window
         });
 
         await RefreshAppsAsync("Initial load");
+        _ = FindGamesAsync();
 
         try
         {
@@ -108,7 +109,7 @@ public sealed partial class MainWindow : Window
         _ = CheckUpdatesOnStartupAsync();
         if (openGamingMode && !_isClosing)
         {
-            await OpenGamingModeAsync(keepGame: true);
+            await OpenGamingModeAsync(thenPlay: _game is not null);
         }
     }
 
@@ -122,19 +123,15 @@ public sealed partial class MainWindow : Window
                 _results.BackRequested += ShowSelectPage;
                 _results.CloseRequested += Close;
                 _results.PlayRequested += async () => await PlayAsync();
-                _results.ElevateRequested += async () =>
+                _results.ElevateRequested += async () => await RelaunchElevatedAsync(GamingModeArgument);
+                _results.StopRequested += async choice =>
                 {
-                    if (_playGame is { } game)
+                    // Agreeing to the services was the last question, so the game starts now.
+                    if (await TurnOnGamingModeAsync(choice, remember: true) && _playAfterServices)
                     {
-                        _gameLibrary.Remember(game);
-                        await RelaunchElevatedAsync(GamingModeArgument, QuickBoost.GameArgument, game.Id);
-                    }
-                    else
-                    {
-                        await RelaunchElevatedAsync(GamingModeArgument);
+                        await PlayAsync();
                     }
                 };
-                _results.StopRequested += async choice => await TurnOnGamingModeAsync(choice, remember: true);
             }
 
             return _results;

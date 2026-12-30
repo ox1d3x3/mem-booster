@@ -18,6 +18,11 @@ public static class Program
             return QuickBoost.Run(args);
         }
 
+        if (RestartedAsAdministrator(args))
+        {
+            return 0;
+        }
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(startup =>
         {
@@ -27,5 +32,22 @@ public static class Program
         });
 
         return 0;
+    }
+
+    // "Always run as administrator": one Windows prompt instead of opening the app twice.
+    // Saying no to the prompt just opens it with normal rights.
+    private static bool RestartedAsAdministrator(string[] args)
+    {
+        try
+        {
+            return !args.Contains(QuickBoost.ElevationTriedArgument, StringComparer.OrdinalIgnoreCase)
+                && !AdminService.IsCurrentProcessElevated()
+                && new ProfileService().LoadSettings().AlwaysAdmin
+                && AdminService.RelaunchAsAdministrator([.. args, QuickBoost.ElevationTriedArgument]);
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

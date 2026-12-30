@@ -8,7 +8,7 @@
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4?logo=windows11&logoColor=white)](https://www.microsoft.com/windows)
 [![Framework](https://img.shields.io/badge/.NET%208-WinUI%203-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-0.11.0-22C55E)](https://github.com/ox1d3x3/mem-booster/releases)
+[![Version](https://img.shields.io/badge/version-0.12.0-2563EB)](https://github.com/ox1d3x3/mem-booster/releases)
 [![Build](https://img.shields.io/badge/build-self--contained%20x64-0F6B3E)](#build-from-source)
 
 *Created by **Ox1d3x3***
@@ -56,7 +56,8 @@ Profiles are portable XML files. Load a shared profile, or one of the bundled ex
 - **Select, Boost, Results** — one window, three steps, no stack of pop-ups.
 - **Gaming Mode** — after a boost, choose which running Windows services that interrupt games (search indexing, SysMain, updates, telemetry, background updaters) to stop, and optionally use the High performance power plan. Nothing is disabled, so one restart returns your normal workstation.
 - **Back to normal** — one button undoes Gaming Mode without a restart.
-- **Games page** — finds your Steam, Epic Games, Ubisoft Connect and GOG games; add any other by its shortcut. Each can have its own apps, services and desktop shortcut. **Boost and play** goes from desktop to match, then Mem-Booster closes.
+- **Pick your game** — finds your Steam, Epic Games, Ubisoft Connect and GOG games; add any other by its shortcut. Each can have its own list of apps and services. **Boost and play** goes from desktop to match in one press, then Mem-Booster closes.
+- **Your colour** — neutral grey with one accent: blue, violet, orange, red or green, in dark or light.
 - **Find hogs** — watches for 10 seconds and puts the apps using the most processor, graphics card and data on top, because a small busy app costs more FPS than a big idle one.
 - **One-click boost** — a desktop shortcut that runs your saved profile without opening a window at all.
 - **Publisher column** — see who makes each app, and search by publisher.
@@ -84,14 +85,14 @@ Profiles are portable XML files. Load a shared profile, or one of the bundled ex
 
 ## Basic usage
 
-1. Open **Mem-Booster** (use **Run as admin** if you want to stop services too).
-2. Tick apps in the list, or press **Safe**, **Extreme** or **Aggressive**. **Selected only** shows just your picks.
-3. Press **Boost**.
-4. The Results page shows what was freed, then lists the services that can interrupt games. Tick what you want and press **Stop**, or **Skip**.
-5. Press **Play** if you've chosen a game, or **Close Mem-Booster**.
-6. Afterwards, restart Windows, or open Mem-Booster and press **Back to normal**.
+1. **What are you playing?** Pick your game, or leave it on **Any game**.
+2. **Check what closes.** Tick or untick apps, or start with a **Quick pick**: Safe, Extreme or Aggressive. Changed something? Press **Save** next to the game.
+3. Press **Boost and play**. Mem-Booster closes the apps, asks once about background services, starts the game and closes itself.
+4. Afterwards, restart Windows, or open Mem-Booster and press **Back to normal**.
 
-> **Tip:** Save your profile once and it loads by itself next time. **Profile > Create one-click boost shortcut** turns the whole thing into a double-click.
+With **Any game**, the button just says **Boost** and nothing is started.
+
+> **Tip:** Stopping services needs administrator rights. **Settings > Always run as administrator** asks Windows once at the start instead of making you restart the app.
 
 ---
 
@@ -103,37 +104,30 @@ Profiles are portable XML files. Load a shared profile, or one of the bundled ex
 | **Extreme** | A larger known list — browsers, Office/Microsoft 365 helpers, widgets, cloud sync apps, dev tools, AI apps, animated wallpapers, PowerToys, download managers, and similar background software. |
 | **Aggressive** | A stronger gaming-session cleanup list for users who want a more focused session and are comfortable closing more non-gaming background apps. |
 
-Use **Selected only** to review your picks before pressing **Boost**.
+Use **Ticked only** to review your picks before pressing **Boost**.
 
 ---
 
-## Profiles
+## Lists
 
-Mem-Booster supports both local and shareable XML profiles.
+A list is the apps to close, the services to stop and the power setting.
 
-| Action | What it does |
-| --- | --- |
-| **Save Current Profile** | Saves your current apps **and Gaming Mode services** to this PC. |
-| **Export XML** | Creates a portable, shareable `.xml` profile with both. |
-| **Load XML** | Imports a profile and replaces your current selection. |
+- **Any game** is your normal list. Every game uses it until you give it its own.
+- **A game's own list:** pick the game, tick what you want and press **Save for this game**. From then on, picking that game brings its list back. **More > Go back to the normal list** removes it.
+- **Services** are asked about after the first boost and your answer is kept with the list. Tick **Do this every time without asking** and the question is skipped, so the game starts by itself.
+- Mem-Booster opens with the game you picked last.
 
-Gaming Mode services are pre-ticked from your profile. Tick **Do this after every boost without asking** and save the profile to skip that step next time (change it again from **Settings > Gaming Mode services**). A profile you load from a file can pre-tick services, but never stops them without asking.
+**More > Save this list to a file...** makes a shareable `.xml`, and **Load a list from a file...** reads one. A file can pre-tick services but never stops them without asking, and it can't make Mem-Booster start a program. Hard-protected system processes are never imported, and only services on Mem-Booster's allowlist are read. Apps that aren't installed or running are skipped.
 
-### One-click boost
+### Your games
 
-**Profile > Create one-click boost shortcut** saves your selection and puts **Mem-Booster Boost** on your desktop. It runs `Mem-Booster.exe --boost`: your saved apps are closed, your saved services are stopped if you chose "without asking", a sound plays, and it exits. No window opens and the UI framework is never started. Windows asks for administrator rights; if you say no, it boosts without touching services.
+Installed Steam, Epic Games, Ubisoft Connect and GOG games are found from the launchers' own lists on your PC; nothing is sent anywhere. For EA, Battle.net, Xbox and anything else, choose **Add a game...** and pick its `.exe` or a shortcut to it. Games are started through Explorer, so they run with your normal rights even when Mem-Booster is running as administrator.
 
-If a game is set to **Start after a normal boost** on the Games page, it starts that too. A game's own shortcut (**Games > More > Create desktop shortcut**) runs `Mem-Booster.exe --boost --game <id>`: that game's apps and services, then the game.
+### One-click shortcuts
+
+**More > Create one-click shortcut** puts the current game on your desktop as **Boost** and its name (or **Mem-Booster Boost** for any game). Opening it closes the list's apps, stops its services if you chose "without asking", starts the game and exits. No window opens and the UI framework is never started. Windows asks for administrator rights; if you say no, it boosts without touching services.
 
 It closes apps **straight away without asking**, so save your work first. Moving or renaming `Mem-Booster.exe` breaks the shortcut; create it again.
-
-If a profile contains apps that are not installed or not currently running, Mem-Booster skips them automatically. Hard-protected system processes are never imported, and only services on Mem-Booster's allowlist are ever read from a profile.
-
-### Boost & Play
-
-Installed Steam, Epic Games, Ubisoft Connect and GOG games are found from the launchers' own lists on your PC; nothing is sent anywhere. For EA, Battle.net, Xbox and anything else, **Add a game...** accepts its `.exe` or a shortcut to it.
-
-**Set up** gives a game its own profile from what's currently ticked. Games without one use the selection on the Boost page. If a game's services are set to stop without asking, or it has none, it starts by itself after the boost; otherwise you choose, then press **Play**. The game is started through Explorer, so it runs with your normal rights even when Mem-Booster is running as administrator. Your choice stays on this PC and is never written to an exported profile.
 
 ---
 
@@ -276,7 +270,7 @@ To run the logic tests (they only write to a temporary folder):
 dotnet run --project tests\MemBooster.Tests
 ```
 
-Every push to GitHub is also built and tested on Windows. The finished app and a screenshot of it running are under **Artifacts** on the run's page in the **Actions** tab. Pushing a tag such as `v0.11.0` creates a draft release with the zip attached.
+Every push to GitHub is also built and tested on Windows. The finished app and a screenshot of it running are under **Artifacts** on the run's page in the **Actions** tab. Pushing a tag such as `v0.12.0` creates a draft release with the zip attached.
 
 Other helper scripts in the repository root:
 
@@ -302,7 +296,6 @@ mem-booster/
 │  │                              Navigation, Apps, Boost, GamingMode, GameReady, Games, Hogs, Profiles,
 │  │                              Tools, Dialogs, Lifetime
 │  ├─ Views/ResultsView           Boost progress, results and the Gaming Mode step
-│  ├─ Views/GamesView             Installed games and their own profiles
 │  ├─ Views/GameReadyView         What holds games back on this PC, with fixes
 │  ├─ Views/SettingsView          Options and tools
 │  ├─ Assets/                     Logo and icons
@@ -313,6 +306,7 @@ mem-booster/
 │     ├─ QuickBoost               One-click boost and its desktop shortcut
 │     ├─ GameLauncher             Starts the chosen game with normal rights
 │     ├─ GameFinder / GameLibrary Installed games; each game's own profile
+│     ├─ AccentColor              The five accent colours and what they paint
 │     ├─ HogFinder                Processor, GPU and data use per app
 │     ├─ PowerPlanService         High performance plan for one session
 │     ├─ ListDiff                 Minimal list updates

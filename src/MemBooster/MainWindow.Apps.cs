@@ -183,11 +183,18 @@ public sealed partial class MainWindow
             }
         }
 
-        ReclaimTextBlock.Text = reclaimable > 0 ? $"\u2248 {FormatBytes(reclaimable)}" : "0 MB";
+        var one = running == 1;
+        ReclaimTextBlock.Text = _selectedNames.Count == 0
+            ? "Nothing ticked yet"
+            : running == 0
+                ? "None of them are running"
+                : $"{running} {(one ? "app" : "apps")}, about {FormatBytes(reclaimable)}";
         SelectionTextBlock.Text = _selectedNames.Count == 0
-            ? "Tick apps below, or press Safe or Extreme"
-            : $"{running} running of {_selectedNames.Count} selected" +
-              (_selectedServiceKeys.Count > 0 ? $", plus {_selectedServiceKeys.Count} service(s)" : string.Empty);
+            ? "Tick apps below, or start with a quick pick."
+            : _autoStopServices
+                ? _selectedServiceKeys.Count > 0 ? $"Plus {_selectedServiceKeys.Count} service(s). Tick or untick below." : "Services are left alone. Tick or untick below."
+                : "You're asked about services afterwards. Tick or untick below.";
+        UpdateListState();
     }
 
     /// <summary>Replaces the selection. Anything you can tick by hand is accepted; only protected apps are refused.</summary>
@@ -296,17 +303,17 @@ public sealed partial class MainWindow
         _searchTimer.Start();
     }
 
-    // Green while comfortable, amber under pressure, red when critical.
+    // The accent colour while comfortable, amber under pressure, red when critical.
     private MemoryInfo RefreshMemory()
     {
         var info = _memoryService.GetMemoryInfo();
-        MemoryTextBlock.Text = info.Summary;
+        MemoryTextBlock.Text = "Memory " + info.Summary;
 
         var color = info.UsedPercent >= 85
             ? Windows.UI.Color.FromArgb(255, 0xEF, 0x44, 0x44)
             : info.UsedPercent >= 60
                 ? Windows.UI.Color.FromArgb(255, 0xF5, 0x9E, 0x0B)
-                : Windows.UI.Color.FromArgb(255, 0x22, 0xC5, 0x5E);
+                : ToColor(_isDarkTheme ? AccentColor.Find(_settings.Accent).OnDark : AccentColor.Find(_settings.Accent).OnLight);
         if (MemoryBarFill.Background is not SolidColorBrush brush || brush.Color != color)
         {
             MemoryBarFill.Background = new SolidColorBrush(color);

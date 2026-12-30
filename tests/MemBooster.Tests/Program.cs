@@ -78,6 +78,16 @@ Ok(GameLauncher.IsUsable(game),"game shortcut"); Ok(GameLauncher.DisplayName(gam
 foreach(var bad in new[]{null,"","game.exe",dir+"/evil.bat",dir+"/gone.exe","steam://run/1"}) Ok(!GameLauncher.IsUsable(bad)&&GameLauncher.Launch(bad) is not null,"refused game: "+bad);
 ps.SaveSettings(ps.LoadSettings() with{GamePath=game}); ps.SaveThemePreference("Light"); Ok(ps.LoadSettings().GamePath==game,"game kept"); ps.SaveProfile(dir+"/export.xml",new ProfileData("x",new[]{"a.exe"})); Ok(!File.ReadAllText(dir+"/export.xml").Contains("Deluxe"),"game never exported");
 ps.SaveSettings(ps.LoadSettings() with{GamePath=null}); Ok(ps.LoadSettings().GamePath is null,"game forgotten");
+// accent colours: readable everywhere they're used (WCAG AA, 4.5:1)
+double Lum(uint c){double F(uint v){var x=(v&255)/255d; return x<=0.03928?x/12.92:Math.Pow((x+0.055)/1.055,2.4);} return 0.2126*F(c>>16)+0.7152*F(c>>8)+0.0722*F(c);}
+double Contrast(uint a1,uint b1){var (x,y)=(Lum(a1),Lum(b1)); return (Math.Max(x,y)+0.05)/(Math.Min(x,y)+0.05);}
+foreach(var c in AccentColor.All) Ok(new[]{c.Fill,c.FillHover,c.FillPressed}.All(f=>Contrast(f,0xFFFFFF)>=4.5)&&Contrast(c.OnDark,0x1C1C1F)>=4.5&&Contrast(c.OnLight,0xFFFFFF)>=4.5&&Contrast(c.OnLight,0xF4F4F6)>=4.5,"readable: "+c.Id);
+Ok(AccentColor.Find(null).Id=="Blue"&&AccentColor.Find("violet").Id=="Violet"&&AccentColor.Find("nope").Id=="Blue","accent fallback"); Ok(AccentColor.All[1].Brushes(true).Select(b=>b.Key).Distinct().Count()==AccentColor.All[1].Brushes(false).Count(),"each brush painted once");
+// new settings, and old files without them
+File.WriteAllText(ps.SettingsPath,"<MemBoosterSettings theme='Dark' smartClose='false'/>"); var olds=ps.LoadSettings(); Ok(olds is {Accent:"Blue",AlwaysAdmin:false,LastGameId:null,SmartClose:false},"old settings still load");
+ps.SaveSettings(olds with{Accent="Violet",AlwaysAdmin=true,LastGameId=""}); ps.SaveThemePreference("Light"); Ok(ps.LoadSettings() is {Accent:"Violet",AlwaysAdmin:true,LastGameId:"",Theme:"Light"},"new settings kept"); File.WriteAllText(ps.SettingsPath,"<MemBoosterSettings accent='x' alwaysAdmin='maybe'/>"); Ok(ps.LoadSettings() is {Accent:"Blue",AlwaysAdmin:false},"bad settings ignored");
+// "leave services alone and don't ask" survives saving
+ps.SaveProfile(dir+"/never.xml",new ProfileData("n",["a.exe"]){AutoStopServices=true}); Ok(ps.LoadProfile(dir+"/never.xml") is {AutoStopServices:true,ServiceNames.Count:0},"never ask kept"); Ok(ServiceControlService.TryMatchCatalog("AUEPLauncher",out _),"AMD telemetry listed");
 // store links: only the stores' own format may ever be started
 foreach(var x in new[]{"steam://rungameid/359550","uplay://launch/635/0","com.epicgames.launcher://apps/fn%3A4fe75bbc5a674f4f9b356b5c90567da5%3AFortnite?action=launch&silent=true"}) Ok(GameLauncher.IsAllowed(x)&&GameLauncher.IsUsable(x),"store link: "+x);
 foreach(var x in new[]{"steam://run/1","steam://rungameid/1\" calc.exe","steam://rungameid/1\n","steam://rungameid/","http://evil/a.exe","uplay://launch/1/0/x","com.epicgames.launcher://apps/a\"b?action=launch&silent=true","file:///c:/a.exe","\\\\server\\a.bat"}) Ok(!GameLauncher.IsAllowed(x),"refused link: "+x);

@@ -40,6 +40,17 @@
                         </StackPanel>
                         <ToggleSwitch x:Name="FastSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="Option_Toggled" AutomationProperties.Name="Fast boost"/>
                     </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Always run as administrator" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Windows asks once when Mem-Booster opens, so services can be stopped without restarting it." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ToggleSwitch x:Name="AdminSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="Option_Toggled" AutomationProperties.Name="Always run as administrator"/>
+                    </Grid>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource MbCardStyle}" Padding="20,16">
@@ -100,6 +111,33 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Colour" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="Used for the Boost button, ticks and the open page. Everything else stays grey." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Tag="Blue" Click="Accent_Click" Width="36" Height="36" Padding="0" CornerRadius="18" AutomationProperties.Name="Blue accent" ToolTipService.ToolTip="Blue">
+                                <Ellipse Width="20" Height="20" Fill="#2563EB"/>
+                            </Button>
+                            <Button Tag="Violet" Click="Accent_Click" Width="36" Height="36" Padding="0" CornerRadius="18" AutomationProperties.Name="Violet accent" ToolTipService.ToolTip="Violet">
+                                <Ellipse Width="20" Height="20" Fill="#6D45DB"/>
+                            </Button>
+                            <Button Tag="Orange" Click="Accent_Click" Width="36" Height="36" Padding="0" CornerRadius="18" AutomationProperties.Name="Orange accent" ToolTipService.ToolTip="Orange">
+                                <Ellipse Width="20" Height="20" Fill="#C2410C"/>
+                            </Button>
+                            <Button Tag="Red" Click="Accent_Click" Width="36" Height="36" Padding="0" CornerRadius="18" AutomationProperties.Name="Red accent" ToolTipService.ToolTip="Red">
+                                <Ellipse Width="20" Height="20" Fill="#C81E2C"/>
+                            </Button>
+                            <Button Tag="Green" Click="Accent_Click" Width="36" Height="36" Padding="0" CornerRadius="18" AutomationProperties.Name="Green accent" ToolTipService.ToolTip="Green">
+                                <Ellipse Width="20" Height="20" Fill="#0F7A43"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Theme" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="Dark or light." Style="{StaticResource MbLabelStyle}" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -151,6 +189,7 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            <TextBlock Text="Mem-Booster closes itself after 15 minutes without use, never during a boost." Style="{StaticResource MbLabelStyle}" Margin="4,0,0,8"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

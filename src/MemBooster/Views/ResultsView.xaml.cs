@@ -23,6 +23,7 @@ public sealed partial class ResultsView : UserControl
     private CheckBox? _powerBox;
     private CheckBox? _autoStopBox;
     private Action? _action;
+    private bool _thenPlay;
 
     public event Action? BackRequested;
     public event Action? CloseRequested;
@@ -35,9 +36,10 @@ public sealed partial class ResultsView : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Offers "Play" next to Close when a game has been chosen.</summary>
+    /// <summary>With a game, this page is the last stop before it starts and the buttons say so.</summary>
     public void SetGame(string? name)
     {
+        _thenPlay = name is not null;
         PlayButton.Content = name is null ? string.Empty : new TextBlock { Text = $"Play {name}", TextTrimming = TextTrimming.CharacterEllipsis };
         PlayButton.Visibility = name is null ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -98,7 +100,9 @@ public sealed partial class ResultsView : UserControl
     {
         ClearServices();
         ServicesCard.Visibility = Visibility.Visible;
-        ServicesTitle.Text = $"Gaming Mode: {services.Count} running service(s) can interrupt games";
+        ServicesTitle.Text = _thenPlay
+            ? $"Last question: stop these {services.Count} background service(s) while you play?"
+            : $"Gaming Mode: {services.Count} running service(s) can interrupt games";
         ServicesIntro.Text = "They use disk, CPU or network in the background. Mem-Booster only stops them, never disables them: " +
                              "restart Windows or press Back to normal and they return.";
 
@@ -134,9 +138,10 @@ public sealed partial class ResultsView : UserControl
         }
 
         _autoStopBox = AddCheck(
-            "Do this after every boost without asking",
-            "Remembered with your apps when you save the profile. The one-click boost shortcut uses it too.",
+            "Do this every time without asking",
+            "Your choice is kept with this list either way. Tick this to skip the question next time; the one-click shortcut needs it too.",
             autoStop);
+        _autoStopBox.Click += (_, _) => SyncButtons();
 
         SelectAllBox.Visibility = Visibility.Visible;
         ActionButton.Visibility = Visibility.Visible;
@@ -154,6 +159,10 @@ public sealed partial class ResultsView : UserControl
         ActionButton.IsEnabled = true;
         ActionButton.Visibility = Visibility.Visible;
         _action = () => ElevateRequested?.Invoke();
+        if (_thenPlay)
+        {
+            PlayButton.Content = "Skip and play";
+        }
     }
 
     /// <summary>A plain message where the service list would be. Also the finished state.</summary>
@@ -220,9 +229,16 @@ public sealed partial class ResultsView : UserControl
     {
         var ticked = _rows.Count(r => r.Box.IsChecked == true);
         SelectAllBox.IsChecked = ticked == 0 ? false : ticked == _rows.Count ? true : null;
-        ActionButton.Content = ticked > 0 ? $"Stop {ticked} service(s)" : "Turn on";
-        ActionButton.IsEnabled = ticked > 0 || _powerBox?.IsChecked == true;
-        BackButton.Content = "Skip";
+        var power = _powerBox?.IsChecked == true;
+        var never = ticked == 0 && !power && _autoStopBox?.IsChecked == true; // "Leave services alone, and don't ask again."
+        ActionButton.Content = (ticked > 0 ? $"Stop {ticked}" : never ? "Leave them running" : "Turn on") +
+                               (_thenPlay ? " and play" : ticked > 0 ? " service(s)" : string.Empty);
+        ActionButton.IsEnabled = ticked > 0 || power || never;
+        BackButton.Content = _thenPlay ? "Back to apps" : "Skip";
+        if (_thenPlay)
+        {
+            PlayButton.Content = "Skip and play";
+        }
     }
 
     private void SelectAllBox_Click(object sender, RoutedEventArgs e)

@@ -26,7 +26,8 @@ public sealed partial class MainWindow
         {
             ConfirmBoost = SettingsPage.ConfirmBoost,
             SmartClose = SettingsPage.SmartClose,
-            FastBoost = SettingsPage.FastBoost
+            FastBoost = SettingsPage.FastBoost,
+            AlwaysAdmin = SettingsPage.AlwaysAdmin
         };
         _profileService.SaveSettings(_settings);
     }
@@ -41,10 +42,28 @@ public sealed partial class MainWindow
 
     private async void BoostButton_Click(object sender, RoutedEventArgs e)
     {
-        _playGame = null;
-        if (await BoostAsync() == BoostRun.Done && !_isClosing)
+        // With a game picked, one press goes all the way: boost, services, game. Only a
+        // question that needs an answer stops it on the way.
+        _playAfterServices = _game is not null;
+        var run = await BoostAsync();
+        if (run == BoostRun.NotDone || _isClosing || (run == BoostRun.NothingRunning && !_playAfterServices))
         {
-            await ShowGamingModeStepAsync(allowAutomatic: true);
+            return;
+        }
+
+        if (run == BoostRun.NothingRunning)
+        {
+            StartServiceScan();
+            Results.ShowGamingModeOnly();
+            ShowResultsPage();
+        }
+
+        if (!await ShowGamingModeStepAsync(allowAutomatic: true) && _playAfterServices)
+        {
+            await PlayAsync();
+        }
+        else
+        {
             _ = RefreshGameReadyAsync(); // Fewer services may be running now.
         }
     }
